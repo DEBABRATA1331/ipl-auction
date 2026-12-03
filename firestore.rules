@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Each room is one document (live auction state) + a static players doc.
+    match /rooms/{roomId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.adminUid == request.auth.uid;
+      // Any signed-in participant may update (bids, team picks). Critical
+      // state changes are done inside transactions in the client.
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null && resource.data.adminUid == request.auth.uid;
+
+      match /data/{docId} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null
+                     && get(/databases/$(database)/documents/rooms/$(roomId)).data.adminUid == request.auth.uid;
+      }
+    }
+
+    // Used once per session to measure the offset between local and server clocks.
+    match /clocks/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
