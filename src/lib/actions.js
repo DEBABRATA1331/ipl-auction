@@ -58,7 +58,7 @@ function pushUndo(room, label) {
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 
-export async function createRoom(uid, adminName, roomName, players) {
+export async function createRoom(uid, adminName, roomName, players, source = '2026-27 Pool (385)') {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = genCode();
     const exists = (await getDoc(roomRef(code))).exists();
@@ -71,7 +71,7 @@ export async function createRoom(uid, adminName, roomName, players) {
       adminUid: uid,
       createdAt: serverTimestamp(),
       status: 'lobby',
-      settings: { ...DEFAULT_SETTINGS, setOrder: defaultSetOrder('role'), playerSource: 'builtin', playerCount: Object.keys(players).length },
+      settings: { ...DEFAULT_SETTINGS, setOrder: defaultSetOrder('role'), playerSource: source, playerCount: Object.keys(players).length },
       members: { [uid]: { name: adminName, joinedAt: Date.now() } },
       banned: {},
       teams,

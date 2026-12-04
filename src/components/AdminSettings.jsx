@@ -101,9 +101,11 @@ export default function AdminSettings({ room, players, code }) {
               <b className="text-gold">{playerList.length}</b> players · {s.playerSource === 'builtin' ? 'built-in sample' : s.playerSource}
             </span>
             <Btn variant="ghost" className="!py-2 text-sm" onClick={() => fileRef.current.click()}>Upload CSV / JSON</Btn>
-            <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, fullPoolPlayers(), '2026-27 Pool (385)'), 'Loaded 385-player 2026-27 pool')}>
-              Use 2026-27 Pool (385)
-            </Btn>
+            {s.playerSource !== '2026-27 Pool (385)' && (
+              <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, fullPoolPlayers(), '2026-27 Pool (385)'), 'Loaded 385-player 2026-27 pool')}>
+                Use 2026-27 Pool (385)
+              </Btn>
+            )}
             {s.playerSource !== 'builtin' && (
               <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, builtInPlayers(), 'builtin'), '20-player sample restored')}>Use 20-player sample</Btn>
             )}

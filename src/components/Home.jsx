@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Btn, Field, inputCls, run, TeamLogo } from './ui';
 import { createRoom, joinRoom } from '../lib/actions';
-import { builtInPlayers } from '../lib/players';
+import { fullPoolPlayers } from '../lib/fullPool';
 import { TEAM_IDS } from '../lib/constants';
 import { getSession } from '../lib/session';
 
@@ -16,7 +16,7 @@ export default function Home({ uid, initialCode, onEnter }) {
   const create = async () => {
     if (!name.trim()) return;
     setBusy(true);
-    const c = await run(() => createRoom(uid, name.trim(), roomName.trim(), builtInPlayers()));
+    const c = await run(() => createRoom(uid, name.trim(), roomName.trim(), fullPoolPlayers()));
     setBusy(false);
     if (c) onEnter(c, name.trim());
   };
