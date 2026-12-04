@@ -3,11 +3,15 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { serverNow } from './clock';
-import { TEAM_IDS, DEFAULT_SETTINGS, RTM_SECONDS, RESULT_SECONDS, ADMIN_GRACE_MS } from './constants';
 import {
-  teamStats, purchaseBlock, bidBlock, customBidBlock, currentNextBid, endsAt,
+  TEAM_IDS, DEFAULT_SETTINGS, RTM_SECONDS, RESULT_SECONDS,
+  COUNTDOWN_SECONDS, ADMIN_TIMEOUT_MS,
+} from './constants';
+import {
+  teamStats, purchaseBlock, bidBlock, customBidBlock, currentNextBid, endsAt, countdownEndsAt,
   buildQueue, rtmCandidate, retentionPrices, defaultSetOrder, effectiveTimerSeconds,
-  isEligibleInQueue, shouldAutoSkipZeroInterest,
+  isEligibleInQueue, shouldAutoSkipZeroInterest, canAnyTeamBuyPlayer, isWishlistFilteringActive,
+  activeTeams, teamsOwnedBy,
 } from './rules';
 import { isCapped } from './players';
 
@@ -73,16 +77,18 @@ export async function createRoom(uid, adminName, roomName, players, source = '20
       status: 'lobby',
       settings: { ...DEFAULT_SETTINGS, setOrder: defaultSetOrder('role'), playerSource: source, playerCount: Object.keys(players).length },
       members: { [uid]: { name: adminName, joinedAt: Date.now() } },
+      presence: { [uid]: serverNow() },
       banned: {},
       teams,
+      ready: {},
+      countdownStart: null,
+      countdownDuration: null,
       sales: {},
       saleLog: [],
       unsold: {},
       removed: {},
       interestCounts: {},
       interestSaved: {},
-      interestActive: false,
-      interestLocked: false,
       notice: null,
       adminUndo: [],
       queue: [],
@@ -104,7 +110,36 @@ export async function fetchPlayers(code) {
 export async function joinRoom(code, uid, name) {
   return tx(code, (t, room, ref) => {
     if (room.banned?.[uid]) fail('You were removed from this room by the admin');
-    t.update(ref, { [`members.${uid}`]: { name, joinedAt: room.members?.[uid]?.joinedAt || Date.now() } });
+    t.update(ref, {
+      [`members.${uid}`]: { name, joinedAt: room.members?.[uid]?.joinedAt || Date.now() },
+      [`presence.${uid}`]: serverNow(),
+    });
+  });
+}
+
+export const heartbeat = (code, uid) =>
+  updateDoc(roomRef(code), { [`presence.${uid}`]: serverNow() });
+
+export async function claimAdminIfDisconnected(code, uid) {
+  return tx(code, (t, room, ref) => {
+    if (room.adminUid === uid) return false;
+    const now = serverNow();
+    const adminLast = room.presence?.[room.adminUid] || 0;
+    if (now - adminLast <= ADMIN_TIMEOUT_MS) return false;
+
+    const candidates = Object.entries(room.members || {})
+      .filter(([mUid]) => mUid !== room.adminUid)
+      .filter(([mUid]) => teamsOwnedBy(room, mUid).length > 0)
+      .filter(([mUid]) => now - (room.presence?.[mUid] || 0) <= ADMIN_TIMEOUT_MS)
+      .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+
+    if (!candidates.length || candidates[0][0] !== uid) return false;
+    const newName = room.members?.[uid]?.name || 'a player';
+    t.update(ref, {
+      adminUid: uid,
+      notice: noticeObj(`Previous admin disconnected — ${newName} is now admin`),
+    });
+    return true;
   });
 }
 
@@ -115,9 +150,17 @@ export async function pickTeam(code, uid, teamId) {
     if (team.owner && team.owner !== uid) fail('That franchise is already taken');
     if (room.status !== 'lobby' && !team.active) fail('That franchise is not part of this auction');
     const patch = { [`teams.${teamId}.owner`]: uid };
+    if (room.status === 'lobby') {
+      patch[`ready.${teamId}`] = false;
+      patch.countdownStart = null;
+      patch.countdownDuration = null;
+    }
     if (uid !== room.adminUid) {
       TEAM_IDS.forEach((id) => {
-        if (id !== teamId && room.teams[id].owner === uid) patch[`teams.${id}.owner`] = null;
+        if (id !== teamId && room.teams[id].owner === uid) {
+          patch[`teams.${id}.owner`] = null;
+          if (room.status === 'lobby') patch[`ready.${id}`] = false;
+        }
       });
     }
     t.update(ref, patch);
@@ -127,12 +170,25 @@ export async function pickTeam(code, uid, teamId) {
 export async function releaseTeam(code, uid, teamId, isAdmin) {
   return tx(code, (t, room, ref) => {
     if (room.teams[teamId].owner !== uid && !isAdmin) fail('Not your team');
-    t.update(ref, { [`teams.${teamId}.owner`]: null });
+    const patch = { [`teams.${teamId}.owner`]: null };
+    if (room.status === 'lobby') {
+      patch[`ready.${teamId}`] = false;
+      patch.countdownStart = null;
+      patch.countdownDuration = null;
+    }
+    t.update(ref, patch);
   });
 }
 
-export const setTeamOwner = (code, teamId, uid) =>
-  updateDoc(roomRef(code), { [`teams.${teamId}.owner`]: uid || null });
+export const setTeamOwner = (code, teamId, uid) => tx(code, (t, room, ref) => {
+  const patch = { [`teams.${teamId}.owner`]: uid || null };
+  if (room.status === 'lobby') {
+    patch[`ready.${teamId}`] = false;
+    patch.countdownStart = null;
+    patch.countdownDuration = null;
+  }
+  t.update(ref, patch);
+});
 
 export const updateSettings = (code, partial, noticeMsg = null) => {
   const patch = {};
@@ -154,122 +210,157 @@ export async function kickMember(code, uid) {
     if (uid === room.adminUid) fail("Admin can't be kicked");
     const name = room.members?.[uid]?.name || 'a player';
     const patch = { [`members.${uid}`]: deleteField(), [`banned.${uid}`]: true, notice: noticeObj(`Admin removed ${name} from the room`) };
-    TEAM_IDS.forEach((id) => { if (room.teams[id].owner === uid) patch[`teams.${id}.owner`] = null; });
+    TEAM_IDS.forEach((id) => {
+      if (room.teams[id].owner === uid) {
+        patch[`teams.${id}.owner`] = null;
+        if (room.status === 'lobby') {
+          patch[`ready.${id}`] = false;
+          patch.countdownStart = null;
+          patch.countdownDuration = null;
+        }
+      }
+    });
     t.update(ref, patch);
   });
 }
 
-/* ============================== Phase changes ============================== */
+/* ============================== Lobby Ready & Start ============================== */
 
-function activatePatch(room) {
-  const patch = {};
-  let n = 0;
-  TEAM_IDS.forEach((id) => {
-    const on = !!room.teams[id].owner;
-    if (on) n++;
-    patch[`teams.${id}.active`] = on;
+export async function toggleReady(code, uid, isReady) {
+  return tx(code, (t, room, ref) => {
+    if (room.status !== 'lobby') return;
+    const myOwned = TEAM_IDS.filter((id) => room.teams[id]?.owner === uid);
+    if (!myOwned.length) fail('Pick a franchise first');
+    const nextReady = { ...(room.ready || {}) };
+    myOwned.forEach((id) => (nextReady[id] = Boolean(isReady)));
+    const claimed = TEAM_IDS.filter((id) => room.teams[id]?.owner);
+    const allReady = claimed.length >= 2 && claimed.every((id) => nextReady[id]);
+
+    const patch = { ready: nextReady };
+    if (allReady) {
+      if (!room.countdownStart) {
+        patch.countdownStart = serverTimestamp();
+        patch.countdownDuration = COUNTDOWN_SECONDS * 1000;
+        patch.notice = noticeObj('All teams ready! Starting in 5 seconds…');
+      }
+    } else if (room.countdownStart) {
+      patch.countdownStart = null;
+      patch.countdownDuration = null;
+    }
+    t.update(ref, patch);
   });
-  if (n === 0) fail('At least one franchise must be claimed');
-  return patch;
 }
 
-export async function startRetention(code) {
+export async function triggerStartNow(code) {
   return tx(code, (t, room, ref) => {
     if (room.status !== 'lobby') fail('Already started');
-    t.update(ref, { ...activatePatch(room), status: 'retention', sales: {}, saleLog: [], unsold: {}, removed: {} });
-  });
-}
-
-export async function startInterestPhase(code) {
-  return tx(code, (t, room, ref) => {
-    if (room.status !== 'lobby' && room.status !== 'retention') fail('Cannot open interest phase now');
-    const patch = room.status === 'lobby' ? { ...activatePatch(room), sales: {}, saleLog: [], unsold: {}, removed: {} } : {};
+    const claimed = TEAM_IDS.filter((id) => room.teams[id]?.owner);
+    if (claimed.length < 2) fail('At least 2 teams must be claimed to start');
     t.update(ref, {
-      ...patch,
-      status: 'interest',
-      interestActive: true,
-      interestLocked: false,
-      notice: noticeObj('Interest List phase open — tick the players you want'),
+      countdownStart: serverTimestamp(),
+      countdownDuration: COUNTDOWN_SECONDS * 1000,
+      notice: noticeObj('Starting in 5 seconds…'),
     });
   });
 }
 
-export const setInterestLock = (code, locked) =>
-  updateDoc(roomRef(code), {
-    interestLocked: locked,
-    notice: noticeObj(locked ? 'Admin locked interest lists' : 'Admin unlocked interest lists'),
+/* ============================== Phase transitions ============================== */
+
+function activateTeamsMap(room) {
+  const next = {};
+  let n = 0;
+  TEAM_IDS.forEach((id) => {
+    const owner = room.teams[id]?.owner || null;
+    const active = Boolean(owner);
+    if (active) n++;
+    next[id] = { owner, active };
   });
+  if (n < 2) fail('At least 2 franchises must be claimed');
+  return next;
+}
 
-export async function startAuctionPhase(code, players, { lockInterest = false } = {}) {
+export async function beginFromLobby(code, players) {
   return tx(code, (t, room, ref) => {
-    if (!['lobby', 'retention', 'interest'].includes(room.status)) fail('Already started');
-    const fromLobby = room.status === 'lobby';
-    const sales = fromLobby ? {} : (room.sales || {});
-    const queue = buildQueue(players, room.settings, new Set(Object.keys(sales)));
-    const hasAnyInterest = Object.keys(room.interestCounts || {}).length > 0;
-    const interestActive = lockInterest ? hasAnyInterest : false;
+    if (room.status !== 'lobby') return false;
+    const cEnd = countdownEndsAt(room);
+    if (cEnd == null || serverNow() < cEnd + 50) return false;
+    const teams = activateTeamsMap(room);
 
-    const baseRoom = {
+    if (room.settings.mode === 'mega') {
+      t.update(ref, {
+        teams,
+        status: 'retention',
+        countdownStart: null,
+        countdownDuration: null,
+        sales: {},
+        saleLog: [],
+        unsold: {},
+        removed: {},
+        notice: noticeObj('Retention phase started!'),
+      });
+      return true;
+    }
+
+    const queue = buildQueue(players, room.settings);
+    const simRoom = {
       ...room,
-      ...(fromLobby ? { sales: {}, unsold: {}, removed: {} } : {}),
+      teams,
+      status: 'auction',
+      sales: {},
+      saleLog: [],
+      unsold: {},
+      removed: {},
       queue,
       pos: -1,
       round: 'main',
-      interestActive,
     };
-
-    // Find the first eligible player immediately so the auction starts live when admin chooses to start.
-    let pos = 0;
-    const skippedIds = [];
-    while (pos < queue.length) {
-      const pid = queue[pos];
-      if (!isEligibleInQueue(baseRoom, pid)) {
-        pos++;
-        continue;
-      }
-      if (shouldAutoSkipZeroInterest(baseRoom, pid)) {
-        skippedIds.push(pid);
-        pos++;
-        continue;
-      }
-      break;
-    }
-
-    const firstAuction = pos < queue.length
-      ? biddingAuction(baseRoom, queue[pos])
-      : { state: 'complete', seq: 1 };
-
-    const patch = {
-      ...(fromLobby ? { ...activatePatch(room), sales: {}, saleLog: [], removed: {} } : {}),
+    const adv = buildAdvanceUpdate(simRoom, players, { isFreshUnsoldMap: true });
+    t.update(ref, {
+      teams,
       status: 'auction',
-      ...(lockInterest ? { interestLocked: true, interestActive } : {}),
+      countdownStart: null,
+      countdownDuration: null,
+      sales: {},
+      saleLog: [],
+      removed: {},
       queue,
-      pos: pos < queue.length ? pos : queue.length,
       round: 'main',
-      auction: firstAuction,
-      notice: noticeObj('Auction started!'),
-    };
-
-    if (fromLobby) {
-      patch.unsold = Object.fromEntries(skippedIds.map((id) => [id, true]));
-    } else {
-      skippedIds.forEach((id) => { patch[`unsold.${id}`] = true; });
-      if (pos < queue.length && room.unsold?.[queue[pos]]) {
-        patch[`unsold.${queue[pos]}`] = deleteField();
-      }
-    }
-
-    t.update(ref, patch);
+      ...adv,
+      notice: adv.notice || noticeObj('Auction started!'),
+    });
+    return true;
   });
 }
 
-export const lockInterestAndStartAuction = (code, players) =>
-  startAuctionPhase(code, players, { lockInterest: true });
+export async function startAuctionFromRetention(code, players) {
+  return tx(code, (t, room, ref) => {
+    if (room.status !== 'retention') fail('Not in retention phase');
+    const sales = room.sales || {};
+    const queue = buildQueue(players, room.settings, new Set(Object.keys(sales)));
+    const simRoom = {
+      ...room,
+      status: 'auction',
+      queue,
+      pos: -1,
+      round: 'main',
+      unsold: {},
+      removed: {},
+    };
+    const adv = buildAdvanceUpdate(simRoom, players, { isFreshUnsoldMap: true });
+    t.update(ref, {
+      status: 'auction',
+      queue,
+      round: 'main',
+      ...adv,
+      notice: adv.notice || noticeObj('Auction started!'),
+    });
+  });
+}
 
 export const endAuction = (code) => updateDoc(roomRef(code), { status: 'ended' });
 export const reopenAuction = (code) => updateDoc(roomRef(code), { status: 'auction' });
 
-/* ============================== Interest Lists ============================== */
+/* ============================== Wishlist (Interest Lists) ============================== */
 
 export async function saveTeamInterest(code, teamId, newPidsMap, uid) {
   return runTransaction(db, async (t) => {
@@ -279,9 +370,6 @@ export async function saveTeamInterest(code, teamId, newPidsMap, uid) {
     const room = rSnap.data();
 
     if (room.teams?.[teamId]?.owner !== uid && room.adminUid !== uid) fail('Not your team');
-    if (room.status === 'interest' && room.interestLocked && uid !== room.adminUid) {
-      fail('Interest lists are locked by the admin');
-    }
 
     const oldPids = iSnap.exists() ? (iSnap.data().pids || {}) : {};
     let finalPids = {};
@@ -298,7 +386,6 @@ export async function saveTeamInterest(code, teamId, newPidsMap, uid) {
       for (const pid of Object.keys(room.unsold || {})) {
         if (!room.sales?.[pid] && !room.removed?.[pid] && pid !== currentPid) editable.add(pid);
       }
-      // Preserve existing choices for non-editable players; apply new choices for upcoming/unsold players.
       for (const pid of Object.keys(oldPids)) {
         if (oldPids[pid] && !editable.has(pid)) finalPids[pid] = true;
       }
@@ -389,6 +476,7 @@ function biddingAuction(room, pid) {
     bid: null,
     leader: null,
     history: [],
+    passed: {},
     rtm: null,
     customBid: null,
     result: null,
@@ -397,32 +485,93 @@ function biddingAuction(room, pid) {
   };
 }
 
-function advancePatch(room) {
+function buildAdvanceUpdate(room, players, { isFreshUnsoldMap = false } = {}) {
   const q = room.queue || [];
   let pos = (room.pos ?? -1) + 1;
-  const skippedUnsold = {};
+  const skippedIds = [];
+
   while (pos < q.length) {
     const pid = q[pos];
     if (!isEligibleInQueue(room, pid)) {
       pos++;
       continue;
     }
-    if (shouldAutoSkipZeroInterest(room, pid)) {
-      skippedUnsold[`unsold.${pid}`] = true;
+    if (shouldAutoSkipZeroInterest(room, pid) || !canAnyTeamBuyPlayer(room, players, pid)) {
+      skippedIds.push(pid);
       pos++;
       continue;
     }
     break;
   }
-  if (pos >= q.length) {
-    return { ...skippedUnsold, pos: q.length, auction: { state: 'complete', seq: (room.auction?.seq || 0) + 1 } };
+
+  const allUnsold = {};
+  for (const id of Object.keys(room.unsold || {})) {
+    if (!room.sales?.[id] && !room.removed?.[id]) allUnsold[id] = true;
   }
-  return {
-    ...skippedUnsold,
-    pos,
-    [`unsold.${q[pos]}`]: deleteField(),
-    auction: biddingAuction(room, q[pos]),
+  for (const id of skippedIds) {
+    if (!room.sales?.[id] && !room.removed?.[id]) allUnsold[id] = true;
+  }
+
+  if (pos < q.length) {
+    const pid = q[pos];
+    const patch = {
+      pos,
+      auction: biddingAuction(room, pid),
+    };
+    if (isFreshUnsoldMap) {
+      delete allUnsold[pid];
+      patch.unsold = allUnsold;
+    } else {
+      skippedIds.forEach((id) => { patch[`unsold.${id}`] = true; });
+      if (room.unsold?.[pid]) patch[`unsold.${pid}`] = deleteField();
+    }
+    return patch;
+  }
+
+  // Current round queue finished: auto-start Accelerated Round if main round has buyable unsold players.
+  if (room.round === 'main') {
+    const filterByWishlist = isWishlistFilteringActive(room);
+    const accelIds = Object.keys(allUnsold)
+      .filter((id) => players?.[id] && canAnyTeamBuyPlayer(room, players, id))
+      .filter((id) => !filterByWishlist || (room.interestCounts?.[id] || 0) > 0)
+      .sort((a, b) => players[b].basePrice - players[a].basePrice || a.localeCompare(b));
+
+    if (accelIds.length > 0) {
+      const firstPid = accelIds[0];
+      const accelSettings = { ...room.settings, acceleratedMode: true };
+      const accelRoom = { ...room, settings: accelSettings, round: 'accelerated', queue: accelIds, pos: 0 };
+      const patch = {
+        round: 'accelerated',
+        'settings.acceleratedMode': true,
+        queue: accelIds,
+        pos: 0,
+        auction: biddingAuction(accelRoom, firstPid),
+        notice: noticeObj(`⚡ Accelerated Round started automatically (${accelIds.length} players, 10s timer)!`),
+      };
+      if (isFreshUnsoldMap) {
+        delete allUnsold[firstPid];
+        patch.unsold = allUnsold;
+      } else {
+        skippedIds.filter((id) => id !== firstPid).forEach((id) => { patch[`unsold.${id}`] = true; });
+        if (room.unsold?.[firstPid]) patch[`unsold.${firstPid}`] = deleteField();
+      }
+      return patch;
+    }
+  }
+
+  // No eligible/buyable players remain: auto-end auction -> Summary + PDF.
+  const endPatch = {
+    status: 'ended',
+    pos: q.length,
+    auction: { ...(room.auction || {}), state: 'complete', seq: (room.auction?.seq || 0) + 1 },
+    notice: noticeObj('Auction complete! Final squads are ready.'),
   };
+  if (isFreshUnsoldMap) {
+    endPatch.unsold = allUnsold;
+  } else {
+    skippedIds.forEach((id) => { endPatch[`unsold.${id}`] = true; });
+  }
+  return endPatch;
 }
 
 function sellPatch(room, pid, team, price, type, extra = {}) {
@@ -452,14 +601,6 @@ function requireAuction(room) {
   if (room.status !== 'auction') fail('Auction is not running');
 }
 
-export async function startNext(code) {
-  return tx(code, (t, room, ref) => {
-    requireAuction(room);
-    if (!['waiting', 'sold', 'unsold'].includes(room.auction.state)) fail('A player is already up');
-    t.update(ref, advancePatch(room));
-  });
-}
-
 export async function placeBid(code, players, uid, teamId, expectedPid, expectedAmount) {
   return tx(code, (t, room, ref) => {
     requireAuction(room);
@@ -470,15 +611,60 @@ export async function placeBid(code, players, uid, teamId, expectedPid, expected
     if (block) fail(block);
     const amount = currentNextBid(room, players[a.playerId]);
     if (amount !== expectedAmount) fail('Someone bid first — try again');
+    const nextPassed = { ...(a.passed || {}) };
+    delete nextPassed[teamId];
     t.update(ref, {
       auction: {
         ...a,
         bid: amount,
         leader: teamId,
+        passed: nextPassed,
         history: [...(a.history || []), { team: teamId, amount, at: serverNow() }],
         ...timer(effectiveTimerSeconds(room.settings) * 1000),
       },
     });
+  });
+}
+
+export async function passLot(code, players, uid, teamId, expectedPid) {
+  return tx(code, (t, room, ref) => {
+    requireAuction(room);
+    if (room.teams[teamId]?.owner !== uid) fail('Not your team');
+    const a = room.auction;
+    if (a.state !== 'bidding' || a.playerId !== expectedPid) fail('Bidding is not active for this player');
+    if (a.leader === teamId) fail("You're the highest bidder");
+
+    const nextPassed = { ...(a.passed || {}), [teamId]: true };
+    const player = players?.[expectedPid];
+    const nextAmt = currentNextBid(room, player);
+    const others = activeTeams(room).filter((id) => id !== a.leader);
+    const allDone = others.every(
+      (id) => nextPassed[id] || (player && Boolean(purchaseBlock(teamStats(room, players, id), player, nextAmt))),
+    );
+
+    if (allDone) {
+      if (a.bid != null) {
+        const rtmTeam = rtmCandidate(room, players, expectedPid, a.leader, a.bid);
+        if (rtmTeam) {
+          t.update(ref, {
+            auction: { ...a, passed: nextPassed, state: 'rtm_offer', rtm: { team: rtmTeam, winner: a.leader, amount: a.bid }, ...timer(RTM_SECONDS * 1000) },
+          });
+        } else {
+          t.update(ref, {
+            ...sellPatch(room, expectedPid, a.leader, a.bid, 'bought'),
+            notice: noticeObj(`All other teams passed — SOLD to ${a.leader}!`),
+          });
+        }
+      } else {
+        t.update(ref, {
+          ...unsoldPatch(room, expectedPid),
+          notice: noticeObj('All teams passed — UNSOLD'),
+        });
+      }
+      return;
+    }
+
+    t.update(ref, { 'auction.passed': nextPassed });
   });
 }
 
@@ -494,12 +680,16 @@ export async function requestCustomBid(code, players, uid, teamId, expectedPid, 
     if (block) fail(block);
 
     const reqId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    if (room.settings?.customBidsAutoApprove) {
+    const nextPassed = { ...(a.passed || {}) };
+    delete nextPassed[teamId];
+
+    if (room.settings?.customBidsAutoApprove !== false) {
       t.update(ref, {
         auction: {
           ...a,
           bid: amount,
           leader: teamId,
+          passed: nextPassed,
           history: [...(a.history || []), { team: teamId, amount, at: serverNow(), note: 'Custom bid' }],
           customBidFeedback: { id: reqId, status: 'approved', team: teamId, uid, amount },
           ...timer(effectiveTimerSeconds(room.settings) * 1000),
@@ -534,6 +724,8 @@ export async function approveCustomBid(code, players) {
     if (!player) fail('Player not found');
     const block = purchaseBlock(teamStats(room, players, req.team), player, req.amount);
     if (block) fail(block);
+    const nextPassed = { ...(a.passed || {}) };
+    delete nextPassed[req.team];
 
     t.update(ref, {
       adminUndo: pushUndo(room, `Approve ${req.team} custom bid`),
@@ -545,6 +737,7 @@ export async function approveCustomBid(code, players) {
         customBid: null,
         bid: req.amount,
         leader: req.team,
+        passed: nextPassed,
         history: [...(a.history || []), { team: req.team, amount: req.amount, at: serverNow(), note: 'Custom bid' }],
         customBidFeedback: { id: req.id, status: 'approved', team: req.team, uid: req.uid, amount: req.amount },
         ...timer(effectiveTimerSeconds(room.settings) * 1000),
@@ -577,17 +770,17 @@ export async function rejectCustomBid(code) {
   });
 }
 
-/** Called repeatedly by clients when the timer of the current phase has expired.
- *  Admin acts immediately, others only after ADMIN_GRACE_MS (fallback if admin is offline).
- *  Inside a transaction, so an expired phase is resolved exactly once. */
-export async function tick(code, players, isAdmin, singleTeam = null) {
+/** Called by ANY connected client as soon as the timer expires.
+ *  Guarded by `expectedSeq` + server timestamp check inside the transaction so it runs at most once. */
+export async function tick(code, players, expectedSeq, singleTeam = null) {
   return tx(code, (t, room, ref) => {
     if (room.status !== 'auction') return false;
     const a = room.auction;
+    if (expectedSeq != null && a.seq !== expectedSeq) return false;
     const end = endsAt(a);
-    if (end == null) return false;
-    if (serverNow() < end + (isAdmin ? 150 : ADMIN_GRACE_MS)) return false;
+    if (end == null || serverNow() < end + 100) return false;
     const pid = a.playerId;
+
     switch (a.state) {
       case 'bidding': {
         if (a.bid == null) {
@@ -613,7 +806,9 @@ export async function tick(code, players, isAdmin, singleTeam = null) {
           t.update(ref, {
             auction: { ...a, state: 'rtm_offer', rtm: { team: rtmTeam, winner: a.leader, amount: a.bid }, ...timer(RTM_SECONDS * 1000) },
           });
-        } else t.update(ref, sellPatch(room, pid, a.leader, a.bid, 'bought'));
+        } else {
+          t.update(ref, sellPatch(room, pid, a.leader, a.bid, 'bought'));
+        }
         return true;
       }
       case 'rtm_offer':
@@ -627,7 +822,7 @@ export async function tick(code, players, isAdmin, singleTeam = null) {
         return true;
       case 'sold':
       case 'unsold':
-        t.update(ref, advancePatch(room));
+        t.update(ref, buildAdvanceUpdate(room, players));
         return true;
       default:
         return false;
@@ -695,7 +890,7 @@ export const rtmNoMatch = (code, uid) => tx(code, (t, room, ref) => {
   t.update(ref, sellPatch(room, a.playerId, a.rtm.winner, a.rtm.amount, 'bought'));
 });
 
-/* ------------------------------ Admin controls ------------------------------ */
+/* ------------------------------ Admin controls (Override) ------------------------------ */
 
 const TIMED = ['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match', 'sold', 'unsold'];
 
@@ -742,16 +937,16 @@ export const advanceCurrentNow = (code, players) => tx(code, (t, room, ref) => {
   if (a.state === 'sold' || a.state === 'unsold') {
     t.update(ref, {
       adminUndo: pushUndo(room, 'Advance to next player'),
-      ...advancePatch(room),
+      ...buildAdvanceUpdate(room, players),
       notice: noticeObj('Admin advanced to the next player'),
     });
     return;
   }
-  if (st !== 'bidding') fail('No active bidding to advance');
+  if (st !== 'bidding') fail('No active bidding to end');
   const pid = a.playerId;
   if (a.bid == null) {
     t.update(ref, {
-      adminUndo: pushUndo(room, 'Advance (mark unsold)'),
+      adminUndo: pushUndo(room, 'End lot (mark unsold)'),
       ...unsoldPatch(room, pid),
       notice: noticeObj('Admin ended lot — UNSOLD'),
     });
@@ -760,24 +955,25 @@ export const advanceCurrentNow = (code, players) => tx(code, (t, room, ref) => {
   const rtmTeam = rtmCandidate(room, players, pid, a.leader, a.bid);
   if (rtmTeam) {
     t.update(ref, {
-      adminUndo: pushUndo(room, 'Advance to RTM'),
+      adminUndo: pushUndo(room, 'End lot to RTM'),
       auction: { ...a, state: 'rtm_offer', pausedFrom: null, pausedRemaining: null, customBid: null, rtm: { team: rtmTeam, winner: a.leader, amount: a.bid }, ...timer(RTM_SECONDS * 1000) },
-      notice: noticeObj(`Admin advanced lot — RTM offered to ${rtmTeam}`),
+      notice: noticeObj(`Admin ended lot — RTM offered to ${rtmTeam}`),
     });
   } else {
     t.update(ref, {
-      adminUndo: pushUndo(room, `Advance (sold to ${a.leader})`),
+      adminUndo: pushUndo(room, `End lot (sold to ${a.leader})`),
       ...sellPatch(room, pid, a.leader, a.bid, 'bought'),
       notice: noticeObj(`Admin sold player to ${a.leader}`),
     });
   }
 });
 
-export const nextPlayerNow = (code) => tx(code, (t, room, ref) => {
+export const nextPlayerNow = (code, players) => tx(code, (t, room, ref) => {
   requireAuction(room);
   const a = room.auction;
   const st = a.state === 'paused' ? a.pausedFrom : a.state;
-  const adv = advancePatch(room);
+  const sim = { ...room, unsold: { ...(room.unsold || {}), ...(a.playerId ? { [a.playerId]: true } : {}) } };
+  const adv = buildAdvanceUpdate(sim, players);
   if (['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match'].includes(st)) {
     t.update(ref, {
       adminUndo: pushUndo(room, 'Next player (skip current)'),
@@ -787,10 +983,10 @@ export const nextPlayerNow = (code) => tx(code, (t, room, ref) => {
     });
     return;
   }
-  if (['waiting', 'sold', 'unsold'].includes(a.state)) {
+  if (['sold', 'unsold'].includes(a.state)) {
     t.update(ref, {
       adminUndo: pushUndo(room, 'Next player'),
-      ...adv,
+      ...buildAdvanceUpdate(room, players),
       notice: noticeObj('Admin loaded next player'),
     });
     return;
@@ -834,10 +1030,7 @@ export const undoLastSale = (code) => tx(code, (t, room, ref) => {
     notice: noticeObj('Admin undid the last sale'),
   };
   const a = room.auction;
-  if (a.state === 'complete' || a.state === 'waiting') {
-    patch.pos = insertAt - 1;
-    patch.auction = { state: 'waiting', seq: (a.seq || 0) + 1 };
-  } else if (a.state === 'sold' && a.playerId === pid) {
+  if (a.state === 'sold' && a.playerId === pid) {
     patch.auction = { ...a, result: { type: 'undone' } };
   }
   t.update(ref, patch);
@@ -869,19 +1062,28 @@ export const manualAssign = (code, pid, team, price) => tx(code, (t, room, ref) 
   }
 });
 
-export const startAccelerated = (code, pids) => tx(code, (t, room, ref) => {
+export const startAccelerated = (code, pids, players) => tx(code, (t, room, ref) => {
   requireAuction(room);
-  if (!['complete', 'waiting'].includes(room.auction.state)) fail('Finish the current set first');
   if (!pids.length) fail('Pick at least one player');
-  const patch = {
-    adminUndo: pushUndo(room, `Start accelerated round (${pids.length})`),
+  const simRoom = {
+    ...room,
+    settings: { ...room.settings, acceleratedMode: true },
     queue: pids,
     pos: -1,
     round: 'accelerated',
-    auction: { state: 'waiting', seq: (room.auction.seq || 0) + 1 },
-    notice: noticeObj(`Admin started Accelerated Round with ${pids.length} player(s)`),
   };
-  pids.forEach((p) => (patch[`unsold.${p}`] = deleteField()));
+  const adv = buildAdvanceUpdate(simRoom, players);
+  const patch = {
+    adminUndo: pushUndo(room, `Start accelerated round (${pids.length})`),
+    'settings.acceleratedMode': true,
+    queue: pids,
+    round: 'accelerated',
+    ...adv,
+    notice: noticeObj(`Admin started Accelerated Round (${pids.length} players)`),
+  };
+  pids.slice((adv.pos ?? 0)).forEach((p) => {
+    if (room.unsold?.[p] && patch[`unsold.${p}`] !== true) patch[`unsold.${p}`] = deleteField();
+  });
   t.update(ref, patch);
 });
 

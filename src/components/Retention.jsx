@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { TEAMS } from '../lib/constants';
-import { retainPlayer, releaseRetention, startInterestPhase, startAuctionPhase } from '../lib/actions';
+import { retainPlayer, releaseRetention, startAuctionFromRetention } from '../lib/actions';
 import { activeTeams, teamStats, teamsOwnedBy } from '../lib/rules';
 import { isCapped } from '../lib/players';
 import { fmt } from '../lib/money';
 import { Btn, Panel, TeamLogo, TeamChip, inputCls, run } from './ui';
 import RoomHeader from './RoomHeader';
 import { PlayerLine } from './PlayerBits';
+import WishlistDrawer from './WishlistDrawer';
 
 export default function Retention({ room, players, uid, isAdmin, code, onLeave }) {
   const teams = activeTeams(room);
@@ -16,6 +17,7 @@ export default function Retention({ room, players, uid, isAdmin, code, onLeave }
   const [showAll, setShowAll] = useState(false);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [wishOpen, setWishOpen] = useState(false);
   const canEdit = editable.includes(team);
 
   const stats = teamStats(room, players, team);
@@ -29,23 +31,23 @@ export default function Retention({ room, players, uid, isAdmin, code, onLeave }
     .filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name)), [players, showAll, team, q]);
 
-  const lockToInterest = async () => {
-    if (!confirm('Lock all retentions and open the Interest List phase?')) return;
+  const startAuction = async () => {
     setBusy(true);
-    await run(() => startInterestPhase(code));
-    setBusy(false);
-  };
-
-  const lockToAuction = async () => {
-    if (!confirm('Lock all retentions and skip straight to the auction?')) return;
-    setBusy(true);
-    await run(() => startAuctionPhase(code, players));
+    await run(() => startAuctionFromRetention(code, players));
     setBusy(false);
   };
 
   return (
     <div className="max-w-6xl mx-auto p-4 pb-28">
-      <RoomHeader room={room} onLeave={onLeave} />
+      <RoomHeader
+        room={room}
+        onLeave={onLeave}
+        right={
+          <Btn variant="ghost" className="!px-3 h-11 text-sm" onClick={() => setWishOpen(true)}>
+            ⭐ Wishlist
+          </Btn>
+        }
+      />
       <div className="panel p-3 mb-4 flex flex-wrap items-center gap-3 text-sm">
         <span className="font-display uppercase tracking-widest text-gold">Retention phase</span>
         <span className="text-slate-400">Max 6 · 5 capped · 2 uncapped · Costs: {costs.capped.map((c) => fmt(c)).join(' / ')} · Uncapped {fmt(costs.uncapped)}</span>
@@ -117,16 +119,15 @@ export default function Retention({ room, players, uid, isAdmin, code, onLeave }
 
       {isAdmin && (
         <div className="fixed bottom-0 inset-x-0 p-3 bg-gradient-to-t from-ink via-ink/95 to-transparent">
-          <div className="max-w-6xl mx-auto flex flex-wrap gap-2">
-            <Btn className="flex-1 py-4 text-lg font-display uppercase tracking-widest" disabled={busy} onClick={lockToInterest}>
-              Lock retentions & open Interest Lists →
-            </Btn>
-            <Btn variant="ghost" className="py-4 text-xs sm:text-sm" disabled={busy} onClick={lockToAuction}>
-              Skip to auction
+          <div className="max-w-6xl mx-auto">
+            <Btn className="w-full py-4 text-lg font-display uppercase tracking-widest" disabled={busy} onClick={startAuction}>
+              {busy ? 'Starting auction…' : 'Lock retentions & start auction →'}
             </Btn>
           </div>
         </div>
       )}
+
+      <WishlistDrawer open={wishOpen} onClose={() => setWishOpen(false)} room={room} players={players} uid={uid} isAdmin={isAdmin} code={code} live={false} />
     </div>
   );
 }

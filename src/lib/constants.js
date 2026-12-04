@@ -21,8 +21,11 @@ export const SQUAD_MAX = 25;
 export const OVERSEAS_MAX = 8;
 export const MIN_SLOT_PRICE = 30; // lakhs
 export const RTM_SECONDS = 10;
-export const RESULT_SECONDS = 4;
-export const ADMIN_GRACE_MS = 3500; // non-admin clients finalise only after this delay (fallback)
+export const RESULT_SECONDS = 3;
+export const COUNTDOWN_SECONDS = 5;
+export const ADMIN_TIMEOUT_MS = 60_000;
+export const HEARTBEAT_MS = 25_000;
+export const WISHLIST_MIN_PICKS = 10;
 
 export const DEFAULT_SETTINGS = {
   purse: 13000, // lakhs (= ₹130 Cr)
@@ -34,7 +37,7 @@ export const DEFAULT_SETTINGS = {
   marqueeFirst: true,
   shuffle: true,
   customBidsEnabled: true,
-  customBidsAutoApprove: false,
+  customBidsAutoApprove: true,
   skipZeroInterest: true,
   autoSellSingleInterest: false,
   acceleratedMode: false,

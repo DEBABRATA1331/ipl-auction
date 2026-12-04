@@ -14,7 +14,7 @@ const TABS = [
   ['unsold', 'Unsold'],
 ];
 
-export default function AuctionTabs({ room, players, myTeam }) {
+export default function AuctionTabs({ room, players, myTeam, myWishlist = {} }) {
   const [tab, setTab] = useState('bids');
   const [expandedTeam, setExpandedTeam] = useState(null);
   const [q, setQ] = useState('');
@@ -194,10 +194,12 @@ export default function AuctionTabs({ room, players, myTeam }) {
                   const inCurrent = currentSet && p.setName === currentSet;
                   const intCount = room.interestCounts?.[p.id] || 0;
                   const autoSkip = shouldAutoSkipZeroInterest(room, p.id);
+                  const inWish = Boolean(myWishlist[p.id]);
                   return (
-                    <li key={p.id} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 ${inCurrent ? 'bg-gold/10 border border-gold/30' : 'bg-ink/40'} ${autoSkip ? 'opacity-60' : ''}`}>
+                    <li key={p.id} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 ${inWish ? 'bg-gold/15 border border-gold/60' : inCurrent ? 'bg-gold/10 border border-gold/30' : 'bg-ink/40'} ${autoSkip ? 'opacity-60' : ''}`}>
+                      {inWish && <span className="text-gold shrink-0" title="On your wishlist">⭐</span>}
                       <PlayerLine p={p} sub={p.setName} />
-                      {(room.interestActive || intCount > 0) && (
+                      {(intCount > 0 || autoSkip) && (
                         <span className={`text-[10px] rounded px-1.5 py-0.5 shrink-0 ${autoSkip ? 'bg-amber-500/20 text-amber-300' : 'bg-white/10 text-slate-300'}`}>
                           {autoSkip ? 'Auto-skip' : `♥ ${intCount}`}
                         </span>

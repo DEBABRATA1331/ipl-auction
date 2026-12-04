@@ -146,9 +146,9 @@ export default function AdminSettings({ room, players, code }) {
           <div className="flex flex-wrap gap-2">
             <Toggle label="Custom bids" on={s.customBidsEnabled !== false} onChange={(v) => save({ customBidsEnabled: v })} />
             {s.customBidsEnabled !== false && (
-              <Toggle label="Auto-approve custom bids" on={Boolean(s.customBidsAutoApprove)} onChange={(v) => save({ customBidsAutoApprove: v })} />
+              <Toggle label="Require admin approval for custom bids" on={!s.customBidsAutoApprove} onChange={(v) => save({ customBidsAutoApprove: !v })} />
             )}
-            <Toggle label="Skip players with zero interest" on={s.skipZeroInterest !== false} onChange={(v) => save({ skipZeroInterest: v })} />
+            <Toggle label="Skip 0-interest players (if half teams wishlist 10+)" on={s.skipZeroInterest !== false} onChange={(v) => save({ skipZeroInterest: v })} />
             <Toggle label="Auto-sell at base (1 interested, no bids)" on={Boolean(s.autoSellSingleInterest)} onChange={(v) => save({ autoSellSingleInterest: v })} />
             <Toggle label="Accelerated mode (10s timer)" on={Boolean(s.acceleratedMode)} onChange={(v) => save({ acceleratedMode: v })} />
           </div>

@@ -62,7 +62,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid, on
   }, [unsoldPlayers, accelQ]);
 
   const toggleAccel = (id) => setAccelIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const canStartAccel = ['complete', 'waiting'].includes(a.state);
+  const canStartAccel = ['complete', 'bidding', 'paused'].includes(a.state);
   const lastSaleId = room.saleLog?.[room.saleLog.length - 1];
   const lastSalePlayer = lastSaleId ? players[lastSaleId] : null;
   const lastUndo = room.adminUndo?.[room.adminUndo.length - 1];
@@ -88,8 +88,8 @@ export default function AdminPanel({ open, onClose, room, players, code, uid, on
               onClick={() => run(() => advanceCurrentNow(code, players))}>
               ⚡ Advance now
             </Btn>
-            <Btn variant="danger" disabled={!['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match', 'waiting', 'sold', 'unsold'].includes(a.state === 'paused' ? a.pausedFrom : a.state) || a.bid != null}
-              onClick={() => run(() => nextPlayerNow(code))}>
+            <Btn variant="danger" disabled={!['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match', 'sold', 'unsold'].includes(a.state === 'paused' ? a.pausedFrom : a.state) || a.bid != null}
+              onClick={() => run(() => nextPlayerNow(code, players))}>
               ⏭ Next player
             </Btn>
             <Btn variant="danger" disabled={!['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match'].includes(a.state === 'paused' ? a.pausedFrom : a.state)}
@@ -116,7 +116,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid, on
               <Btn variant="ghost" className="!py-2 text-sm" onClick={onOpenQueue}>📑 Open Auction Queue</Btn>
             )}
             {onOpenInterest && (
-              <Btn variant="ghost" className="!py-2 text-sm" onClick={onOpenInterest}>📋 Edit Team Interest Lists</Btn>
+              <Btn variant="ghost" className="!py-2 text-sm" onClick={onOpenInterest}>⭐ Edit Team Wishlists</Btn>
             )}
           </div>
 
@@ -143,8 +143,8 @@ export default function AdminPanel({ open, onClose, room, players, code, uid, on
             <ToggleBtn label="Custom bids" on={s.customBidsEnabled !== false}
               onClick={() => toggleSetting('customBidsEnabled', s.customBidsEnabled === false, 'Custom bids')} />
             {s.customBidsEnabled !== false && (
-              <ToggleBtn label="Auto-approve custom bids" on={Boolean(s.customBidsAutoApprove)}
-                onClick={() => toggleSetting('customBidsAutoApprove', !s.customBidsAutoApprove, 'Auto-approve custom bids')} />
+              <ToggleBtn label="Require admin approval for custom bids" on={!s.customBidsAutoApprove}
+                onClick={() => run(() => updateSettings(code, { customBidsAutoApprove: !s.customBidsAutoApprove }, `Custom bid approval: ${s.customBidsAutoApprove ? 'ON' : 'OFF'}`))} />
             )}
             <ToggleBtn label="Skip 0-interest players" on={s.skipZeroInterest !== false}
               onClick={() => toggleSetting('skipZeroInterest', s.skipZeroInterest === false, 'Skip 0-interest players')} />
@@ -213,7 +213,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid, on
                 })}
               </div>
               <Btn disabled={!canStartAccel || !accelIds.length}
-                onClick={async () => { const ok = await run(() => startAccelerated(code, accelIds)); if (ok !== undefined) onClose(); }}>
+                onClick={async () => { const ok = await run(() => startAccelerated(code, accelIds, players)); if (ok !== undefined) onClose(); }}>
                 Queue Accelerated Round ({accelIds.length} players)
               </Btn>
               {!canStartAccel && <p className="text-[11px] text-slate-400">Available once the current lot / set finishes.</p>}

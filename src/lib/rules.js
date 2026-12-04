@@ -1,8 +1,8 @@
 import {
-  TEAM_IDS, ROLES, CATEGORIES, SQUAD_MIN, SQUAD_MAX, OVERSEAS_MAX, MIN_SLOT_PRICE,
-  MAIN_NATIONS, nationGroupFor,
+  TEAM_IDS, CATEGORIES, SQUAD_MIN, SQUAD_MAX, OVERSEAS_MAX, MIN_SLOT_PRICE,
+  MAIN_NATIONS, nationGroupFor, WISHLIST_MIN_PICKS,
 } from './constants';
-import { isOverseas, isCapped } from './players';
+import { isOverseas } from './players';
 import { fmt, nextBidAmount } from './money';
 
 /* ---------------- Team stats (derived from room.sales — single source of truth) ------------- */
@@ -45,6 +45,20 @@ export function purchaseBlock(stats, player, amount) {
       ? 'Not enough purse'
       : `Must keep ${fmt(reserve)} for ${remainingMinSlots} more slots`;
   return null;
+}
+
+export function canTeamBuyAtBase(room, players, teamId, pid) {
+  const p = players?.[pid];
+  if (!p) return false;
+  return !purchaseBlock(teamStats(room, players, teamId), p, p.basePrice);
+}
+
+export function canAnyTeamBuyPlayer(room, players, pid) {
+  return activeTeams(room).some((t) => canTeamBuyAtBase(room, players, t, pid));
+}
+
+export function canAnyTeamBuyAny(room, players, pids) {
+  return pids.some((pid) => players?.[pid] && canAnyTeamBuyPlayer(room, players, pid));
 }
 
 export function currentNextBid(room, player) {
@@ -94,24 +108,48 @@ export function endsAt(auction) {
   return start + auction.duration;
 }
 
+export function countdownEndsAt(room) {
+  if (!room?.countdownStart || room.countdownDuration == null) return null;
+  const start = typeof room.countdownStart.toMillis === 'function' ? room.countdownStart.toMillis() : room.countdownStart;
+  return start + room.countdownDuration;
+}
+
 /* ---------------- Sets & queue ---------------- */
 
+const ROLE_SETS = [
+  'Marquee',
+  'Capped Batters',
+  'Capped All-rounders',
+  'Capped Bowlers',
+  'Overseas Batters',
+  'Overseas All-rounders',
+  'Overseas Bowlers',
+  'Domestic IPL',
+  'Uncapped Domestic',
+];
+
 export function setKeyFor(player, settings) {
-  if (settings.marqueeFirst && player.tier === 'Marquee') return 'Marquee';
-  if (settings.setMode === 'category') return player.category;
-  return `${isCapped(player) ? 'Capped' : 'Uncapped'} ${player.role}`;
+  if (settings?.marqueeFirst !== false && player.tier === 'Marquee') return 'Marquee';
+  if (settings?.setMode === 'category') return player.category;
+  const isBat = player.role === 'Batter' || player.role === 'WK-Batter';
+  const isAll = player.role === 'All-rounder';
+  if (player.category === 'Indian Capped') {
+    return isBat ? 'Capped Batters' : isAll ? 'Capped All-rounders' : 'Capped Bowlers';
+  }
+  if (player.category === 'Overseas') {
+    return isBat ? 'Overseas Batters' : isAll ? 'Overseas All-rounders' : 'Overseas Bowlers';
+  }
+  if (player.category === 'Domestic-IPL') return 'Domestic IPL';
+  return 'Uncapped Domestic';
 }
 
 export function defaultSetOrder(setMode) {
-  const base = setMode === 'category'
-    ? [...CATEGORIES]
-    : [...ROLES.map((r) => `Capped ${r}`), ...ROLES.map((r) => `Uncapped ${r}`)];
-  return ['Marquee', ...base];
+  return setMode === 'category' ? ['Marquee', ...CATEGORIES] : [...ROLE_SETS];
 }
 
 export function effectiveSetOrder(settings) {
-  const def = defaultSetOrder(settings.setMode);
-  const custom = (settings.setOrder || []).filter((k) => def.includes(k));
+  const def = defaultSetOrder(settings?.setMode);
+  const custom = (settings?.setOrder || []).filter((k) => def.includes(k));
   return [...custom, ...def.filter((k) => !custom.includes(k))];
 }
 
@@ -137,7 +175,7 @@ export function buildQueue(players, settings, excludeIds = new Set()) {
   const queue = [];
   for (const k of order) {
     if (!buckets[k]) continue;
-    queue.push(...(settings.shuffle ? shuffleArr(buckets[k]) : buckets[k]));
+    queue.push(...(settings?.shuffle !== false ? shuffleArr(buckets[k]) : buckets[k]));
   }
   return queue;
 }
@@ -146,13 +184,17 @@ export function isEligibleInQueue(room, pid) {
   return !room.sales?.[pid] && !room.removed?.[pid];
 }
 
+/* Wishlist filtering activates ONLY if at least half of active teams ticked 10+ players. */
+export function isWishlistFilteringActive(room) {
+  if (room.round !== 'main' || room.settings?.skipZeroInterest === false) return false;
+  const active = activeTeams(room);
+  if (!active.length) return false;
+  const qualified = active.filter((t) => (room.interestSaved?.[t]?.count || 0) >= WISHLIST_MIN_PICKS).length;
+  return qualified >= Math.ceil(active.length / 2);
+}
+
 export function shouldAutoSkipZeroInterest(room, pid) {
-  return Boolean(
-    room.round === 'main' &&
-    room.settings?.skipZeroInterest !== false &&
-    room.interestActive &&
-    (room.interestCounts?.[pid] || 0) === 0,
-  );
+  return isWishlistFilteringActive(room) && (room.interestCounts?.[pid] || 0) === 0;
 }
 
 /* ---------------- Grouping (Set / State / Nation) ---------------- */

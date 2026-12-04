@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { firebaseConfigured, ensureSignedIn } from './firebase';
 import { syncClock } from './lib/clock';
 import { useRoom } from './hooks/useRoom';
-import { joinRoom } from './lib/actions';
+import { joinRoom, heartbeat, claimAdminIfDisconnected } from './lib/actions';
+import { ADMIN_TIMEOUT_MS, HEARTBEAT_MS } from './lib/constants';
+import { serverNow } from './lib/clock';
 import { Toaster, run, toast } from './components/ui';
 import Home from './components/Home';
 import Lobby from './components/Lobby';
 import Retention from './components/Retention';
-import { InterestPhase } from './components/InterestList';
 import Auction from './components/Auction';
 import Summary from './components/Summary';
 import { unlockAudio } from './lib/sound';
-
 import { getSession, saveSession, clearSession } from './lib/session';
 
 function roomFromUrl() {
@@ -76,7 +76,28 @@ function RoomGate({ code, uid, onLeave }) {
     }
   }, [room, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Show global admin notices to every connected client.
+  // Presence heartbeat & 60s disconnected-admin handover.
+  useEffect(() => {
+    if (!room?.members?.[uid]) return;
+    heartbeat(code, uid).catch(() => {});
+    const id = setInterval(() => {
+      heartbeat(code, uid).catch(() => {});
+    }, HEARTBEAT_MS);
+    return () => clearInterval(id);
+  }, [code, uid, Boolean(room?.members?.[uid])]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!room || room.adminUid === uid || !room.members?.[uid]) return;
+    const id = setInterval(() => {
+      const adminLast = room.presence?.[room.adminUid] || 0;
+      if (serverNow() - adminLast > ADMIN_TIMEOUT_MS) {
+        claimAdminIfDisconnected(code, uid).catch(() => {});
+      }
+    }, 15_000);
+    return () => clearInterval(id);
+  }, [code, uid, room?.adminUid, room?.presence, Boolean(room?.members?.[uid])]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show global notices to every connected client.
   useEffect(() => {
     if (!room) return;
     if (lastNoticeId.current === undefined) {
@@ -100,7 +121,6 @@ function RoomGate({ code, uid, onLeave }) {
   switch (room.status) {
     case 'lobby': return <Lobby {...props} />;
     case 'retention': return <Retention {...props} />;
-    case 'interest': return <InterestPhase {...props} />;
     case 'auction': return <Auction {...props} />;
     case 'ended': return <Summary {...props} />;
     default: return <Center>Unknown state</Center>;
