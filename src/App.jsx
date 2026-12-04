@@ -76,21 +76,24 @@ function RoomGate({ code, uid, onLeave }) {
     }
   }, [room, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Presence heartbeat & 60s disconnected-admin handover.
+  // Presence heartbeat (admin keeps alive; non-admin only pings if admin goes quiet >40s) & 60s handover.
   useEffect(() => {
-    if (!room?.members?.[uid]) return;
+    if (!room?.members?.[uid] || room.adminUid !== uid) return;
     heartbeat(code, uid).catch(() => {});
     const id = setInterval(() => {
       heartbeat(code, uid).catch(() => {});
     }, HEARTBEAT_MS);
     return () => clearInterval(id);
-  }, [code, uid, Boolean(room?.members?.[uid])]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, uid, room?.adminUid, Boolean(room?.members?.[uid])]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!room || room.adminUid === uid || !room.members?.[uid]) return;
     const id = setInterval(() => {
-      const adminLast = room.presence?.[room.adminUid] || 0;
-      if (serverNow() - adminLast > ADMIN_TIMEOUT_MS) {
+      const stale = serverNow() - (room.presence?.[room.adminUid] || 0);
+      if (stale > 40_000) {
+        heartbeat(code, uid).catch(() => {});
+      }
+      if (stale > ADMIN_TIMEOUT_MS) {
         claimAdminIfDisconnected(code, uid).catch(() => {});
       }
     }, 15_000);

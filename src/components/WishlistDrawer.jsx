@@ -136,16 +136,21 @@ export default function WishlistDrawer({ open, onClose, room, players, uid, isAd
 
   useEffect(() => {
     if (!open || !dirty || !targetTeam || loading) return;
-    const t = setTimeout(() => { save(true); }, 500);
+    const t = setTimeout(() => { save(true); }, 1500);
     return () => clearTimeout(t);
   }, [open, dirty, draft, targetTeam, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleClose = () => {
+    if (dirty && targetTeam && !loading) save(true);
+    onClose();
+  };
 
   if (!open) return null;
 
   const editingOther = isAdmin && !mine.includes(targetTeam);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end animate-fade" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end animate-fade" onClick={handleClose}>
       <aside
         className="w-full max-w-2xl h-full bg-ink border-l border-line flex flex-col shadow-2xl animate-slide"
         onClick={(e) => e.stopPropagation()}
@@ -157,7 +162,7 @@ export default function WishlistDrawer({ open, onClose, room, players, uid, isAd
               Optional — auto-skip only activates if half the teams tick {WISHLIST_MIN_PICKS}+ players.
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white text-2xl leading-none px-2">×</button>
+          <button onClick={handleClose} className="text-slate-400 hover:text-white text-2xl leading-none px-2">×</button>
         </div>
 
         <div className="flex-1 overflow-y-auto scroll-thin p-4 space-y-3">

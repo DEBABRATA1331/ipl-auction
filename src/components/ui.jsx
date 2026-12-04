@@ -126,7 +126,8 @@ export async function run(fn, successMsg) {
     return r;
   } catch (e) {
     console.error(e);
-    toast(e.message || String(e));
+    const msg = String(e?.message || e);
+    toast(/stored version|base version/i.test(msg) ? 'Room was busy — please tap again' : msg);
     return undefined;
   }
 }

@@ -22,12 +22,30 @@ const interestRef = (code, teamId) => doc(db, 'rooms', code, 'interests', teamId
 class GameError extends Error {}
 const fail = (msg) => { throw new GameError(msg); };
 
+const isContention = (e) => {
+  if (!e || e instanceof GameError) return false;
+  const code = String(e.code || '').toLowerCase();
+  const msg = String(e.message || '');
+  return code === 'aborted' || code === 'failed-precondition' || /stored version|base version|contention/i.test(msg);
+};
+
+async function runWithRetry(fn, retries = 4) {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= retries || !isContention(e)) throw e;
+      await new Promise((r) => setTimeout(r, 100 + i * 120 + Math.random() * 180));
+    }
+  }
+}
+
 async function tx(code, fn) {
-  return runTransaction(db, async (t) => {
+  return runWithRetry(() => runTransaction(db, async (t) => {
     const snap = await t.get(roomRef(code));
     if (!snap.exists()) fail('Room not found');
     return fn(t, snap.data(), roomRef(code));
-  });
+  }));
 }
 
 const noticeObj = (message) => ({
@@ -363,7 +381,7 @@ export const reopenAuction = (code) => updateDoc(roomRef(code), { status: 'aucti
 /* ============================== Wishlist (Interest Lists) ============================== */
 
 export async function saveTeamInterest(code, teamId, newPidsMap, uid) {
-  return runTransaction(db, async (t) => {
+  return runWithRetry(() => runTransaction(db, async (t) => {
     const rSnap = await t.get(roomRef(code));
     if (!rSnap.exists()) fail('Room not found');
     const iSnap = await t.get(interestRef(code, teamId));
@@ -416,7 +434,7 @@ export async function saveTeamInterest(code, teamId, newPidsMap, uid) {
       [`interestSaved.${teamId}`]: { count, at: serverNow() },
     });
     return count;
-  });
+  }));
 }
 
 export async function findSingleInterestedTeam(code, activeTeamIds, pid) {
