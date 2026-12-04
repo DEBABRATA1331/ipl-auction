@@ -203,19 +203,63 @@ export const setInterestLock = (code, locked) =>
 export async function startAuctionPhase(code, players, { lockInterest = false } = {}) {
   return tx(code, (t, room, ref) => {
     if (!['lobby', 'retention', 'interest'].includes(room.status)) fail('Already started');
-    const patch = room.status === 'lobby' ? { ...activatePatch(room), sales: {}, saleLog: [], unsold: {}, removed: {} } : {};
-    const sales = room.status === 'lobby' ? {} : (room.sales || {});
+    const fromLobby = room.status === 'lobby';
+    const sales = fromLobby ? {} : (room.sales || {});
     const queue = buildQueue(players, room.settings, new Set(Object.keys(sales)));
-    t.update(ref, {
-      ...patch,
-      status: 'auction',
-      ...(lockInterest ? { interestLocked: true, interestActive: true } : {}),
+    const hasAnyInterest = Object.keys(room.interestCounts || {}).length > 0;
+    const interestActive = lockInterest ? hasAnyInterest : false;
+
+    const baseRoom = {
+      ...room,
+      ...(fromLobby ? { sales: {}, unsold: {}, removed: {} } : {}),
       queue,
       pos: -1,
       round: 'main',
-      auction: { state: 'waiting', seq: 0 },
-      notice: noticeObj('Auction is ready to begin!'),
-    });
+      interestActive,
+    };
+
+    // Find the first eligible player immediately so the auction starts live when admin chooses to start.
+    let pos = 0;
+    const skippedIds = [];
+    while (pos < queue.length) {
+      const pid = queue[pos];
+      if (!isEligibleInQueue(baseRoom, pid)) {
+        pos++;
+        continue;
+      }
+      if (shouldAutoSkipZeroInterest(baseRoom, pid)) {
+        skippedIds.push(pid);
+        pos++;
+        continue;
+      }
+      break;
+    }
+
+    const firstAuction = pos < queue.length
+      ? biddingAuction(baseRoom, queue[pos])
+      : { state: 'complete', seq: 1 };
+
+    const patch = {
+      ...(fromLobby ? { ...activatePatch(room), sales: {}, saleLog: [], removed: {} } : {}),
+      status: 'auction',
+      ...(lockInterest ? { interestLocked: true, interestActive } : {}),
+      queue,
+      pos: pos < queue.length ? pos : queue.length,
+      round: 'main',
+      auction: firstAuction,
+      notice: noticeObj('Auction started!'),
+    };
+
+    if (fromLobby) {
+      patch.unsold = Object.fromEntries(skippedIds.map((id) => [id, true]));
+    } else {
+      skippedIds.forEach((id) => { patch[`unsold.${id}`] = true; });
+      if (pos < queue.length && room.unsold?.[queue[pos]]) {
+        patch[`unsold.${queue[pos]}`] = deleteField();
+      }
+    }
+
+    t.update(ref, patch);
   });
 }
 

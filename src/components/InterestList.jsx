@@ -33,7 +33,7 @@ function GroupCheckbox({ checkedCount, totalCount, disabled, onChange }) {
   );
 }
 
-export function InterestEditor({ room, players, uid, isAdmin, code, live = false, forceTeam = null }) {
+export function InterestEditor({ room, players, uid, isAdmin, code, live = false, forceTeam = null, flushRef = null }) {
   const teams = activeTeams(room);
   const mine = teamsOwnedBy(room, uid).filter((t) => room.teams[t].active);
   const [adminPick, setAdminPick] = useState(forceTeam || mine[0] || teams[0] || '');
@@ -126,13 +126,30 @@ export function InterestEditor({ room, players, uid, isAdmin, code, live = false
     });
   };
 
-  const save = async () => {
+  const save = async (silent = false) => {
     if (!targetTeam) return;
     setSaving(true);
-    const res = await run(() => saveTeamInterest(code, targetTeam, draft, uid), `Saved ${targetTeam} interest list (${tickedCount} players)`);
+    const res = await run(
+      () => saveTeamInterest(code, targetTeam, draft, uid),
+      silent ? null : `Saved ${targetTeam} interest list (${tickedCount} players)`,
+    );
     setSaving(false);
     if (res !== undefined) setDirty(false);
   };
+
+  // Auto-save ticks after 500ms so selections are never lost when admin starts the auction.
+  useEffect(() => {
+    if (!dirty || !targetTeam || lockedByAdmin || loading) return;
+    const t = setTimeout(() => { save(true); }, 500);
+    return () => clearTimeout(t);
+  }, [dirty, draft, targetTeam, lockedByAdmin, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!flushRef) return;
+    flushRef.current = async () => {
+      if (dirty && targetTeam && !lockedByAdmin) await save(true);
+    };
+  });
 
   if (!targetTeam) {
     return <Panel><p className="text-sm text-slate-400 text-center py-6">You are spectating without an active franchise.</p></Panel>;
@@ -176,7 +193,7 @@ export function InterestEditor({ room, players, uid, isAdmin, code, live = false
               ))}
             </select>
           )}
-          <Btn disabled={saving || lockedByAdmin || loading} onClick={save} className="!py-2 text-sm">
+          <Btn disabled={saving || lockedByAdmin || loading} onClick={() => save(false)} className="!py-2 text-sm">
             {saving ? 'Saving…' : dirty ? `Save list (${tickedCount})` : 'Saved ✓'}
           </Btn>
         </div>
@@ -292,9 +309,11 @@ export function InterestEditor({ room, players, uid, isAdmin, code, live = false
 export function InterestPhase({ room, players, uid, isAdmin, code, onLeave }) {
   const teams = activeTeams(room);
   const [busy, setBusy] = useState(false);
+  const flushRef = useRef(null);
 
   const startAuction = async () => {
     setBusy(true);
+    if (flushRef.current) await flushRef.current();
     await run(() => lockInterestAndStartAuction(code, players));
     setBusy(false);
   };
@@ -307,7 +326,7 @@ export function InterestPhase({ room, players, uid, isAdmin, code, onLeave }) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-display uppercase tracking-widest text-gold">Interest List Phase</span>
           <span className="text-xs text-slate-400">
-            {room.interestLocked ? '🔒 Locked by admin' : 'Tick players your franchise wants in the auction'}
+            {room.interestLocked ? '🔒 Locked by admin' : 'Tick players your franchise wants — changes auto-save'}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -326,7 +345,7 @@ export function InterestPhase({ room, players, uid, isAdmin, code, onLeave }) {
         </div>
       </div>
 
-      <InterestEditor room={room} players={players} uid={uid} isAdmin={isAdmin} code={code} live={false} />
+      <InterestEditor room={room} players={players} uid={uid} isAdmin={isAdmin} code={code} live={false} flushRef={flushRef} />
 
       {isAdmin && (
         <div className="fixed bottom-0 inset-x-0 p-3 bg-gradient-to-t from-ink via-ink/95 to-transparent">
@@ -335,7 +354,7 @@ export function InterestPhase({ room, players, uid, isAdmin, code, onLeave }) {
               {room.interestLocked ? '🔓 Unlock lists' : '🔒 Lock lists'}
             </Btn>
             <Btn className="flex-1 py-3.5 text-lg font-display uppercase tracking-widest" disabled={busy} onClick={startAuction}>
-              {busy ? 'Building queue…' : 'Lock Interest Lists & Start Auction →'}
+              {busy ? 'Starting auction…' : 'Start Auction →'}
             </Btn>
           </div>
         </div>

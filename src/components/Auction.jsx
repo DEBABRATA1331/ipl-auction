@@ -105,10 +105,7 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
             <Btn variant="ghost" className="!px-3 h-11 text-sm" onClick={() => setInterestOpen(true)}>📋 Interest</Btn>
           )}
           {isAdmin && (
-            <>
-              <Btn variant="ghost" className="!px-3 h-11 text-sm" onClick={() => setQueueOpen(true)}>📑 Queue</Btn>
-              <Btn className="!px-3 h-11 text-sm" onClick={() => setAdminOpen(true)}>⚙ Admin</Btn>
-            </>
+            <Btn className="!px-3 h-11 text-sm" onClick={() => setAdminOpen(true)}>⚙ Admin</Btn>
           )}
         </>
       } />
@@ -518,7 +515,7 @@ function AdminQuick({ room, players, code }) {
       {isBidding && (
         <>
           <Btn variant="gold" disabled={busy} onClick={() => go(() => advanceCurrentNow(code, players))} title="End current lot now (SOLD or UNSOLD)">
-            ⚡ Advance
+            ⚡ End lot now
           </Btn>
           <Btn variant="danger" disabled={busy || a.bid != null} onClick={() => go(() => nextPlayerNow(code))} title="Skip current player (when no bids) and load next">
             ⏭ Next player
