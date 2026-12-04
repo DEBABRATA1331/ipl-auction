@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { TEAMS } from '../lib/constants';
+import { badgeDataUrl } from '../lib/badges';
 
 export function TeamLogo({ id, size = 40, className = '' }) {
   const t = TEAMS[id];
-  if (!t) return null;
+  const src = badgeDataUrl(id);
+  if (!t || !src) return null;
   return (
-    <div
-      className={`shrink-0 rounded-full grid place-items-center font-display font-bold tracking-wide shadow-lg ${className}`}
-      style={{
-        width: size, height: size, fontSize: size * (id.length > 3 ? 0.27 : 0.33),
-        background: `linear-gradient(135deg, ${t.primary} 0%, ${t.primary} 55%, ${t.secondary} 100%)`,
-        color: t.text, border: `2px solid ${t.secondary}`,
-      }}
-    >
-      {id}
-    </div>
+    <img
+      src={src}
+      alt={t.name}
+      width={size}
+      height={size}
+      draggable={false}
+      style={{ width: size, height: size }}
+      className={`shrink-0 rounded-full shadow-lg select-none object-contain ${className}`}
+    />
   );
 }
 
@@ -22,8 +23,9 @@ export function TeamChip({ id, className = '' }) {
   const t = TEAMS[id];
   if (!t) return <span className="text-slate-400">—</span>;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${className}`}
+    <span className={`inline-flex items-center gap-1.5 rounded-full pl-1 pr-2 py-0.5 text-xs font-bold ${className}`}
       style={{ background: t.primary, color: t.text }}>
+      <TeamLogo id={id} size={16} className="!shadow-none" />
       {id}
     </span>
   );

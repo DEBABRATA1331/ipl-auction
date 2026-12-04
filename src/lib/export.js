@@ -4,6 +4,7 @@ import Papa from 'papaparse';
 import { TEAMS, SQUAD_MIN, ROLE_GROUPS } from './constants';
 import { activeTeams, teamStats } from './rules';
 import { fmt, fmtPdf } from './money';
+import { badgePngDataUrl } from './badges';
 
 function hexToRgb(hex) {
   const h = hex.replace('#', '');
@@ -54,13 +55,16 @@ function slug(name) {
   return (name || 'ipl-auction').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ipl-auction';
 }
 
-export function exportPdf(room, players) {
+export async function exportPdf(room, players) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const teams = activeTeams(room);
   const hi = computeHighlights(room, players);
   const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const badgeImgs = Object.fromEntries(
+    await Promise.all(teams.map(async (id) => [id, await badgePngDataUrl(id, 140)])),
+  );
 
   // ---- Page 1: Cover page ----
   doc.setFillColor(10, 16, 38);
@@ -151,15 +155,21 @@ export function exportPdf(room, players) {
     doc.setFillColor(sr, sg, sb);
     doc.rect(0, 86, W, 5, 'F');
 
+    const badge = badgeImgs[id];
+    const textX = badge ? 108 : 40;
+    if (badge) {
+      doc.addImage(badge, 'PNG', 40, 16, 54, 54);
+    }
+
     doc.setTextColor(tr, tg, tb);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(22);
-    doc.text(`${id} — ${t.name}`, 40, 44);
+    doc.text(`${id} — ${t.name}`, textX, 44);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10.5);
     doc.text(
       `Owner: ${owner}   |   Players: ${st.count}   |   Overseas: ${st.overseas}/8   |   Spent: ${fmtPdf(st.spent)}   |   Purse Left: ${fmtPdf(st.purseLeft)}`,
-      40,
+      textX,
       68,
     );
 

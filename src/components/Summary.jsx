@@ -20,9 +20,9 @@ export default function Summary({ room, players, isAdmin, code, onLeave }) {
       .sort((a, b) => b.basePrice - a.basePrice || a.name.localeCompare(b.name)),
   [room.unsold, players]);
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
     try {
-      exportPdf(room, players);
+      await exportPdf(room, players);
       toast('PDF downloaded!', 'ok');
     } catch (e) {
       console.error(e);
