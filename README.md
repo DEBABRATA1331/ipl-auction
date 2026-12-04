@@ -64,10 +64,10 @@ Real-time multiplayer IPL Auction game built with **React + Vite + Tailwind CSS 
 
 ## 4. Player Lists & CSV Format
 
-- Every new room starts with a **20-player built-in sample**, and in the lobby the admin can click **Use 2026-27 Pool (356)** to load the full 356-player pool (40 Indian Capped + 191 SMAT Domestic + 105 Overseas + 20 Associates), or upload any custom `.csv` / `.json` file.
+- Every new room starts with a **20-player built-in sample**, and in the lobby the admin can click **Use 2026-27 Pool (385)** to load the full 385-player pool (45 Indian Capped + 208 SMAT/Domestic + 112 Overseas + 20 Associates), or upload any custom `.csv` / `.json` file.
 - Downloadable templates in `public/`:
   - [`public/players_template.csv`](./public/players_template.csv) — minimal starter template
-  - [`public/players_pool_2026.csv`](./public/players_pool_2026.csv) — full 356-player pool ready to edit (e.g., to add `previousTeam` for Mega Auction + Retentions/RTM or Plate-group domestic players)
+  - [`public/players_pool_2026.csv`](./public/players_pool_2026.csv) — full 385-player pool ready to edit (e.g., to add `previousTeam` for Mega Auction + Retentions/RTM or Plate-group domestic players)
 
 Columns:
 ```csv

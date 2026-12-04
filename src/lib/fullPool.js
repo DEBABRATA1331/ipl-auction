@@ -1,8 +1,13 @@
 import { toPlayerMap } from './players';
 
-// 356-player 2026-27 pool (40 India Capped + 109 Domestic-IPL + 82 Domestic-Uncapped + 105 Overseas + 20 Associates)
+// 385-player 2026-27 pool (45 India Capped + 126 Domestic-IPL + 82 Domestic-Uncapped + 112 Overseas + 20 Associates)
 const RAW_POOL = [
-  // 1. India – Top 40 T20 players (Indian Capped)
+  // 1. India – Top 45 T20 players (Indian Capped)
+  ['Virat Kohli', 'India', 'Batter', 'Indian Capped', 'Marquee'],
+  ['Rohit Sharma', 'India', 'Batter', 'Indian Capped', 'Marquee'],
+  ['KL Rahul', 'India', 'WK-Batter', 'Indian Capped', 'Marquee'],
+  ['Ravindra Jadeja', 'India', 'All-rounder', 'Indian Capped', 'Marquee'],
+  ['Harshal Patel', 'India', 'Pace', 'Indian Capped', 'Marquee'],
   ['Suryakumar Yadav', 'India', 'Batter', 'Indian Capped', 'Marquee'],
   ['Shreyas Iyer', 'India', 'Batter', 'Indian Capped', 'Marquee'],
   ['Abhishek Sharma', 'India', 'All-rounder', 'Indian Capped', 'Marquee'],
@@ -44,7 +49,24 @@ const RAW_POOL = [
   ['Shardul Thakur', 'India', 'All-rounder', 'Indian Capped', 'Others'],
   ['Sai Sudharsan', 'India', 'Batter', 'Indian Capped', 'Others'],
 
-  // 2A. Domestic – Played IPL (109 players, ₹1 Cr)
+  // 2A. Domestic – Played IPL (126 players, ₹1 Cr)
+  ['Kartik Sharma', 'India', 'WK-Batter', 'Domestic-IPL', 'Others'],
+  ['Ashutosh Sharma', 'India', 'Batter', 'Domestic-IPL', 'Others'],
+  ['Ashok Sharma', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Jayant Yadav', 'India', 'All-rounder', 'Domestic-IPL', 'Others'],
+  ['Manav Suthar', 'India', 'Spin', 'Domestic-IPL', 'Others'],
+  ['Akash Singh', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Digvesh Rathi', 'India', 'Spin', 'Domestic-IPL', 'Others'],
+  ['Raghu Sharma', 'India', 'Spin', 'Domestic-IPL', 'Others'],
+  ['Raj Angad Bawa', 'India', 'All-rounder', 'Domestic-IPL', 'Others'],
+  ['Suryansh Shedge', 'India', 'All-rounder', 'Domestic-IPL', 'Others'],
+  ['Yash Thakur', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Brijesh Sharma', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Shubham Dubey', 'India', 'Batter', 'Domestic-IPL', 'Others'],
+  ['Aniket Verma', 'India', 'Batter', 'Domestic-IPL', 'Others'],
+  ['Praful Hinge', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Sakib Hussain', 'India', 'Pace', 'Domestic-IPL', 'Others'],
+  ['Salil Arora', 'India', 'WK-Batter', 'Domestic-IPL', 'Others'],
   ['KS Bharat', 'India', 'WK-Batter', 'Domestic-IPL', 'Others'],
   ['Shaik Rasheed', 'India', 'Batter', 'Domestic-IPL', 'Others'],
   ['Ricky Bhui', 'India', 'WK-Batter', 'Domestic-IPL', 'Others'],
@@ -239,11 +261,12 @@ const RAW_POOL = [
   ['Danish Malewar', 'India', 'Batter', 'Domestic-Uncapped', 'Others'],
   ['Parth Rekhade', 'India', 'Spin', 'Domestic-Uncapped', 'Others'],
 
-  // 3. New Zealand – Top 15
+  // 3. New Zealand – Top 16
   ['Mitchell Santner', 'New Zealand', 'All-rounder', 'Overseas', 'Marquee'],
   ['Rachin Ravindra', 'New Zealand', 'All-rounder', 'Overseas', 'Marquee'],
   ['Glenn Phillips', 'New Zealand', 'All-rounder', 'Overseas', 'Marquee'],
   ['Lockie Ferguson', 'New Zealand', 'Pace', 'Overseas', 'Marquee'],
+  ['Trent Boult', 'New Zealand', 'Pace', 'Overseas', 'Semi'],
   ['Finn Allen', 'New Zealand', 'Batter', 'Overseas', 'Semi'],
   ['Daryl Mitchell', 'New Zealand', 'Batter', 'Overseas', 'Semi'],
   ['Tim Seifert', 'New Zealand', 'WK-Batter', 'Overseas', 'Semi'],
@@ -256,7 +279,8 @@ const RAW_POOL = [
   ['Adam Milne', 'New Zealand', 'Pace', 'Overseas', 'Others'],
   ['Ish Sodhi', 'New Zealand', 'Spin', 'Overseas', 'Others'],
 
-  // 4. Australia – Top 15
+  // 4. Australia – Top 16
+  ['Mitchell Starc', 'Australia', 'Pace', 'Overseas', 'Marquee'],
   ['Travis Head', 'Australia', 'Batter', 'Overseas', 'Marquee'],
   ['Mitchell Marsh', 'Australia', 'All-rounder', 'Overseas', 'Marquee'],
   ['Pat Cummins', 'Australia', 'Pace', 'Overseas', 'Marquee'],
@@ -273,12 +297,14 @@ const RAW_POOL = [
   ['Cooper Connolly', 'Australia', 'All-rounder', 'Overseas', 'Others'],
   ['Mitch Owen', 'Australia', 'All-rounder', 'Overseas', 'Others'],
 
-  // 5. England – Top 15
+  // 5. England – Top 17
+  ['Ben Stokes', 'England', 'All-rounder', 'Overseas', 'Marquee'],
   ['Jos Buttler', 'England', 'WK-Batter', 'Overseas', 'Marquee'],
   ['Phil Salt', 'England', 'WK-Batter', 'Overseas', 'Marquee'],
   ['Harry Brook', 'England', 'Batter', 'Overseas', 'Marquee'],
   ['Jofra Archer', 'England', 'Pace', 'Overseas', 'Marquee'],
   ['Jacob Bethell', 'England', 'All-rounder', 'Overseas', 'Marquee'],
+  ['Moeen Ali', 'England', 'All-rounder', 'Overseas', 'Semi'],
   ['Will Jacks', 'England', 'All-rounder', 'Overseas', 'Semi'],
   ['Sam Curran', 'England', 'All-rounder', 'Overseas', 'Semi'],
   ['Adil Rashid', 'England', 'Spin', 'Overseas', 'Semi'],
@@ -306,6 +332,8 @@ const RAW_POOL = [
   ['Kwena Maphaka', 'South Africa', 'Pace', 'Overseas', 'Others'],
   ['Corbin Bosch', 'South Africa', 'All-rounder', 'Overseas', 'Others'],
   ['Donovan Ferreira', 'South Africa', 'Batter', 'Overseas', 'Others'],
+  ['Rilee Rossouw', 'South Africa', 'Batter', 'Overseas', 'Others'],
+  ['Dwaine Pretorius', 'South Africa', 'All-rounder', 'Overseas', 'Others'],
 
   // 7. Afghanistan – Top 15
   ['Rashid Khan', 'Afghanistan', 'Spin', 'Overseas', 'Marquee'],
@@ -341,7 +369,8 @@ const RAW_POOL = [
   ['Eshan Malinga', 'Sri Lanka', 'Pace', 'Overseas', 'Others'],
   ['Kamil Mishara', 'Sri Lanka', 'Batter', 'Overseas', 'Others'],
 
-  // 9. West Indies – Top 15
+  // 9. West Indies – Top 16
+  ['Sunil Narine', 'West Indies', 'All-rounder', 'Overseas', 'Marquee'],
   ['Nicholas Pooran', 'West Indies', 'WK-Batter', 'Overseas', 'Marquee'],
   ['Andre Russell', 'West Indies', 'All-rounder', 'Overseas', 'Marquee'],
   ['Shimron Hetmyer', 'West Indies', 'Batter', 'Overseas', 'Marquee'],

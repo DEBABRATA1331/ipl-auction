@@ -101,14 +101,14 @@ export default function AdminSettings({ room, players, code }) {
               <b className="text-gold">{playerList.length}</b> players · {s.playerSource === 'builtin' ? 'built-in sample' : s.playerSource}
             </span>
             <Btn variant="ghost" className="!py-2 text-sm" onClick={() => fileRef.current.click()}>Upload CSV / JSON</Btn>
-            <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, fullPoolPlayers(), '2026-27 Pool (356)'), 'Loaded 356-player 2026-27 pool')}>
-              Use 2026-27 Pool (356)
+            <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, fullPoolPlayers(), '2026-27 Pool (385)'), 'Loaded 385-player 2026-27 pool')}>
+              Use 2026-27 Pool (385)
             </Btn>
             {s.playerSource !== 'builtin' && (
               <Btn variant="ghost" className="!py-2 text-sm" onClick={() => run(() => setPlayers(code, builtInPlayers(), 'builtin'), '20-player sample restored')}>Use 20-player sample</Btn>
             )}
             <a href="/players_template.csv" download className="text-sm text-gold underline">CSV template</a>
-            <a href="/players_pool_2026.csv" download className="text-sm text-gold underline">356-player CSV</a>
+            <a href="/players_pool_2026.csv" download className="text-sm text-gold underline">385-player CSV</a>
             <input ref={fileRef} type="file" accept=".csv,.json,text/csv,application/json" className="hidden" onChange={onFile} />
           </div>
         </div>
