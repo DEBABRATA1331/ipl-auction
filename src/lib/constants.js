@@ -33,7 +33,23 @@ export const DEFAULT_SETTINGS = {
   setOrder: null, // filled from defaultSetOrder()
   marqueeFirst: true,
   shuffle: true,
+  customBidsEnabled: true,
+  customBidsAutoApprove: false,
+  skipZeroInterest: true,
+  autoSellSingleInterest: false,
+  acceleratedMode: false,
 };
+
+export const MAIN_NATIONS = [
+  'India', 'Australia', 'England', 'New Zealand',
+  'South Africa', 'Afghanistan', 'Sri Lanka', 'West Indies',
+];
+
+export function nationGroupFor(country = '') {
+  const c = country.trim().toLowerCase();
+  const hit = MAIN_NATIONS.find((n) => n.toLowerCase() === c);
+  return hit || 'Associates';
+}
 
 const FLAGS = {
   india: '🇮🇳', australia: '🇦🇺', england: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'south africa': '🇿🇦', 'new zealand': '🇳🇿',

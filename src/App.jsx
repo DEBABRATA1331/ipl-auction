@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { firebaseConfigured, ensureSignedIn } from './firebase';
 import { syncClock } from './lib/clock';
 import { useRoom } from './hooks/useRoom';
 import { joinRoom } from './lib/actions';
-import { Toaster, run } from './components/ui';
+import { Toaster, run, toast } from './components/ui';
 import Home from './components/Home';
 import Lobby from './components/Lobby';
 import Retention from './components/Retention';
+import { InterestPhase } from './components/InterestList';
 import Auction from './components/Auction';
 import Summary from './components/Summary';
 import { unlockAudio } from './lib/sound';
@@ -65,6 +66,7 @@ function RoomGate({ code, uid, onLeave }) {
   const { room, players, error } = useRoom(code);
   const [rejoining, setRejoining] = useState(false);
   const session = getSession();
+  const lastNoticeId = useRef(undefined);
 
   // Auto-rejoin after refresh / reconnect if we are not in members anymore.
   useEffect(() => {
@@ -73,6 +75,19 @@ function RoomGate({ code, uid, onLeave }) {
       run(() => joinRoom(code, uid, session.name)).finally(() => setRejoining(false));
     }
   }, [room, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show global admin notices to every connected client.
+  useEffect(() => {
+    if (!room) return;
+    if (lastNoticeId.current === undefined) {
+      lastNoticeId.current = room.notice?.id || null;
+      return;
+    }
+    if (room.notice?.id && room.notice.id !== lastNoticeId.current) {
+      lastNoticeId.current = room.notice.id;
+      toast(room.notice.message, 'info');
+    }
+  }, [room?.notice?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <Center>Error: {error} <button className="underline ml-2" onClick={onLeave}>Back</button></Center>;
   if (room === undefined) return <Center><Spinner /> Loading room…</Center>;
@@ -85,6 +100,7 @@ function RoomGate({ code, uid, onLeave }) {
   switch (room.status) {
     case 'lobby': return <Lobby {...props} />;
     case 'retention': return <Retention {...props} />;
+    case 'interest': return <InterestPhase {...props} />;
     case 'auction': return <Auction {...props} />;
     case 'ended': return <Summary {...props} />;
     default: return <Center>Unknown state</Center>;

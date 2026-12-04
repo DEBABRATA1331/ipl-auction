@@ -106,7 +106,9 @@ export function Toaster() {
   return (
     <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none">
       {items.map((i) => (
-        <div key={i.id} className={`animate-slide rounded-xl px-4 py-3 text-sm font-medium shadow-xl ${i.kind === 'error' ? 'bg-red-600' : 'bg-emerald-600'}`}>
+        <div key={i.id} className={`animate-slide rounded-xl px-4 py-3 text-sm font-medium shadow-xl ${
+          i.kind === 'error' ? 'bg-red-600 text-white' : i.kind === 'info' ? 'bg-panel2 gold-border text-gold' : 'bg-emerald-600 text-white'
+        }`}>
           {i.message}
         </div>
       ))}

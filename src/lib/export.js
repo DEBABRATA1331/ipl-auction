@@ -208,10 +208,11 @@ export function exportPdf(room, players) {
   doc.addPage();
   const soldIds = new Set(Object.keys(room.sales || {}));
   const unsold = Object.values(players)
-    .filter((p) => !soldIds.has(p.id) && (room.unsold?.[p.id] || Object.keys(room.unsold || {}).length === 0))
+    .filter((p) => !soldIds.has(p.id) && !room.removed?.[p.id] && (room.unsold?.[p.id] || Object.keys(room.unsold || {}).length === 0))
     .sort((a, b) => b.basePrice - a.basePrice || a.name.localeCompare(b.name));
   // Prefer explicit room.unsold list; if players remain untouched in queue, list explicit unsold first
   const explicitUnsold = Object.keys(room.unsold || {})
+    .filter((id) => !room.removed?.[id])
     .map((id) => players[id])
     .filter(Boolean)
     .sort((a, b) => b.basePrice - a.basePrice || a.name.localeCompare(b.name));
@@ -283,6 +284,7 @@ export function exportCsv(room, players) {
     });
 
   Object.keys(room.unsold || {}).forEach((pid) => {
+    if (room.removed?.[pid]) return;
     const p = players[pid];
     if (!p) return;
     rows.push({

@@ -61,6 +61,7 @@ export function normalisePlayer(raw, idx) {
     tier,
     basePrice: parseMoney(get('baseprice', 'base', 'price')) ?? defaultBasePrice(category, tier),
     previousTeam,
+    state: String(get('state', 'association', 'domesticstate') || '').trim(),
   };
 }
 
@@ -81,31 +82,31 @@ export function parsePlayerFile(text, filename = '') {
 }
 
 const SEED = [
-  ['Virat Kohli', 'India', 'Batter', 'Indian Capped', 'Marquee', 'RCB'],
-  ['Rohit Sharma', 'India', 'Batter', 'Indian Capped', 'Marquee', 'MI'],
-  ['Jasprit Bumrah', 'India', 'Pace', 'Indian Capped', 'Marquee', 'MI'],
-  ['Rishabh Pant', 'India', 'WK-Batter', 'Indian Capped', 'Marquee', 'DC'],
-  ['Shreyas Iyer', 'India', 'Batter', 'Indian Capped', 'Marquee', 'KKR'],
-  ['Hardik Pandya', 'India', 'All-rounder', 'Indian Capped', 'Marquee', 'MI'],
-  ['Ravindra Jadeja', 'India', 'All-rounder', 'Indian Capped', 'Others', 'CSK'],
-  ['Yuzvendra Chahal', 'India', 'Spin', 'Indian Capped', 'Others', 'RR'],
-  ['Mohammed Siraj', 'India', 'Pace', 'Indian Capped', 'Others', 'RCB'],
-  ['Jos Buttler', 'England', 'WK-Batter', 'Overseas', 'Marquee', 'RR'],
-  ['Pat Cummins', 'Australia', 'Pace', 'Overseas', 'Marquee', 'SRH'],
-  ['Rashid Khan', 'Afghanistan', 'Spin', 'Overseas', 'Marquee', 'GT'],
-  ['Heinrich Klaasen', 'South Africa', 'WK-Batter', 'Overseas', 'Semi', 'SRH'],
-  ['Glenn Maxwell', 'Australia', 'All-rounder', 'Overseas', 'Semi', 'RCB'],
-  ['Mitchell Starc', 'Australia', 'Pace', 'Overseas', 'Semi', 'KKR'],
-  ['Rachin Ravindra', 'New Zealand', 'All-rounder', 'Overseas', 'Others', 'CSK'],
-  ['Ashutosh Sharma', 'India', 'Batter', 'Domestic-IPL', 'Others', 'PBKS'],
-  ['Ayush Badoni', 'India', 'Batter', 'Domestic-IPL', 'Others', 'LSG'],
-  ['Priyansh Arya', 'India', 'Batter', 'Domestic-Uncapped', 'Others', ''],
-  ['Vaibhav Suryavanshi', 'India', 'Batter', 'Domestic-Uncapped', 'Others', ''],
+  ['Virat Kohli', 'India', 'Batter', 'Indian Capped', 'Marquee', 'RCB', ''],
+  ['Rohit Sharma', 'India', 'Batter', 'Indian Capped', 'Marquee', 'MI', ''],
+  ['Jasprit Bumrah', 'India', 'Pace', 'Indian Capped', 'Marquee', 'MI', ''],
+  ['Rishabh Pant', 'India', 'WK-Batter', 'Indian Capped', 'Marquee', 'DC', ''],
+  ['Shreyas Iyer', 'India', 'Batter', 'Indian Capped', 'Marquee', 'KKR', ''],
+  ['Hardik Pandya', 'India', 'All-rounder', 'Indian Capped', 'Marquee', 'MI', ''],
+  ['Ravindra Jadeja', 'India', 'All-rounder', 'Indian Capped', 'Others', 'CSK', ''],
+  ['Yuzvendra Chahal', 'India', 'Spin', 'Indian Capped', 'Others', 'RR', ''],
+  ['Mohammed Siraj', 'India', 'Pace', 'Indian Capped', 'Others', 'RCB', ''],
+  ['Jos Buttler', 'England', 'WK-Batter', 'Overseas', 'Marquee', 'RR', ''],
+  ['Pat Cummins', 'Australia', 'Pace', 'Overseas', 'Marquee', 'SRH', ''],
+  ['Rashid Khan', 'Afghanistan', 'Spin', 'Overseas', 'Marquee', 'GT', ''],
+  ['Heinrich Klaasen', 'South Africa', 'WK-Batter', 'Overseas', 'Semi', 'SRH', ''],
+  ['Glenn Maxwell', 'Australia', 'All-rounder', 'Overseas', 'Semi', 'RCB', ''],
+  ['Mitchell Starc', 'Australia', 'Pace', 'Overseas', 'Semi', 'KKR', ''],
+  ['Rachin Ravindra', 'New Zealand', 'All-rounder', 'Overseas', 'Others', 'CSK', ''],
+  ['Ashutosh Sharma', 'India', 'Batter', 'Domestic-IPL', 'Others', 'PBKS', 'Railways'],
+  ['Ayush Badoni', 'India', 'Batter', 'Domestic-IPL', 'Others', 'LSG', 'Delhi'],
+  ['Priyansh Arya', 'India', 'Batter', 'Domestic-Uncapped', 'Others', '', 'Delhi'],
+  ['Vaibhav Suryavanshi', 'India', 'Batter', 'Domestic-Uncapped', 'Others', '', 'Bihar'],
 ];
 
 export const builtInPlayers = () =>
   toPlayerMap(
-    SEED.map(([name, country, role, category, tier, previousTeam]) => ({
-      name, country, role, category, tier, previousTeam,
+    SEED.map(([name, country, role, category, tier, previousTeam, state]) => ({
+      name, country, role, category, tier, previousTeam, state,
     })),
   );

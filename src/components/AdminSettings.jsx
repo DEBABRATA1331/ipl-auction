@@ -60,7 +60,7 @@ export default function AdminSettings({ room, players, code }) {
             <input type="number" min={10} step={1} className={inputCls} value={purseCr} onChange={(e) => setPurseCr(parseFloat(e.target.value))} />
           </Field>
           <Field label={`Bid timer: ${timer}s`} hint="Resets to full time on every new bid">
-            <input type="range" min={20} max={60} step={1} className="w-full mt-3" value={timer} onChange={(e) => setTimer(parseInt(e.target.value, 10))} />
+            <input type="range" min={10} max={60} step={1} className="w-full mt-3" value={timer} onChange={(e) => setTimer(parseInt(e.target.value, 10))} />
           </Field>
         </div>
 
@@ -137,6 +137,19 @@ export default function AdminSettings({ room, players, code }) {
               );
             })}
           </ol>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-wider text-slate-400 mb-2">Custom Bids & Speed Options</p>
+          <div className="flex flex-wrap gap-2">
+            <Toggle label="Custom bids" on={s.customBidsEnabled !== false} onChange={(v) => save({ customBidsEnabled: v })} />
+            {s.customBidsEnabled !== false && (
+              <Toggle label="Auto-approve custom bids" on={Boolean(s.customBidsAutoApprove)} onChange={(v) => save({ customBidsAutoApprove: v })} />
+            )}
+            <Toggle label="Skip players with zero interest" on={s.skipZeroInterest !== false} onChange={(v) => save({ skipZeroInterest: v })} />
+            <Toggle label="Auto-sell at base (1 interested, no bids)" on={Boolean(s.autoSellSingleInterest)} onChange={(v) => save({ autoSellSingleInterest: v })} />
+            <Toggle label="Accelerated mode (10s timer)" on={Boolean(s.acceleratedMode)} onChange={(v) => save({ acceleratedMode: v })} />
+          </div>
         </div>
       </div>
 

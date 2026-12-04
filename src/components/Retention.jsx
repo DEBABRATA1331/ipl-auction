@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { TEAMS } from '../lib/constants';
-import { retainPlayer, releaseRetention, startAuctionPhase } from '../lib/actions';
+import { retainPlayer, releaseRetention, startInterestPhase, startAuctionPhase } from '../lib/actions';
 import { activeTeams, teamStats, teamsOwnedBy } from '../lib/rules';
 import { isCapped } from '../lib/players';
 import { fmt } from '../lib/money';
@@ -29,8 +29,15 @@ export default function Retention({ room, players, uid, isAdmin, code, onLeave }
     .filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name)), [players, showAll, team, q]);
 
-  const lock = async () => {
-    if (!confirm('Lock all retentions and start the auction?')) return;
+  const lockToInterest = async () => {
+    if (!confirm('Lock all retentions and open the Interest List phase?')) return;
+    setBusy(true);
+    await run(() => startInterestPhase(code));
+    setBusy(false);
+  };
+
+  const lockToAuction = async () => {
+    if (!confirm('Lock all retentions and skip straight to the auction?')) return;
     setBusy(true);
     await run(() => startAuctionPhase(code, players));
     setBusy(false);
@@ -110,9 +117,12 @@ export default function Retention({ room, players, uid, isAdmin, code, onLeave }
 
       {isAdmin && (
         <div className="fixed bottom-0 inset-x-0 p-3 bg-gradient-to-t from-ink via-ink/95 to-transparent">
-          <div className="max-w-6xl mx-auto">
-            <Btn className="w-full py-4 text-lg font-display uppercase tracking-widest" disabled={busy} onClick={lock}>
-              Lock retentions & start auction →
+          <div className="max-w-6xl mx-auto flex flex-wrap gap-2">
+            <Btn className="flex-1 py-4 text-lg font-display uppercase tracking-widest" disabled={busy} onClick={lockToInterest}>
+              Lock retentions & open Interest Lists →
+            </Btn>
+            <Btn variant="ghost" className="py-4 text-xs sm:text-sm" disabled={busy} onClick={lockToAuction}>
+              Skip to auction
             </Btn>
           </div>
         </div>

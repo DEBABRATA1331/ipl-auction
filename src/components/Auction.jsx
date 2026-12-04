@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { TEAMS, ADMIN_GRACE_MS, flagFor, ROLE_ICON } from '../lib/constants';
-import { endsAt, teamsOwnedBy, bidBlock, currentNextBid, setKeyFor, purchaseBlock, teamStats } from '../lib/rules';
-import { placeBid, tick, startNext, rtmUse, rtmDecline, rtmRaise, rtmNoRaise, rtmMatch, rtmNoMatch, pauseAuction, resumeAuction, undoLastBid, skipPlayer } from '../lib/actions';
-import { fmt, increment } from '../lib/money';
+import {
+  endsAt, teamsOwnedBy, activeTeams, bidBlock, customBidBlock, currentNextBid,
+  setKeyFor, purchaseBlock, teamStats, effectiveTimerSeconds, isEligibleInQueue,
+  shouldAutoSkipZeroInterest,
+} from '../lib/rules';
+import {
+  placeBid, requestCustomBid, approveCustomBid, rejectCustomBid, findSingleInterestedTeam,
+  tick, startNext, rtmUse, rtmDecline, rtmRaise, rtmNoRaise, rtmMatch, rtmNoMatch,
+  pauseAuction, resumeAuction, undoLastBid, advanceCurrentNow, nextPlayerNow, undoLastAdminAction,
+} from '../lib/actions';
+import { fmt, increment, parseMoney } from '../lib/money';
 import { useServerNow } from '../hooks/useRoom';
 import { playBid, playSold, playUnsold, playTick, isMuted, setMuted } from '../lib/sound';
-import { Btn, TeamLogo, TeamChip, run } from './ui';
+import { Btn, Field, Modal, TeamLogo, TeamChip, inputCls, run, toast } from './ui';
 import RoomHeader from './RoomHeader';
 import AuctionTabs from './AuctionTabs';
 import AdminPanel from './AdminPanel';
+import { InterestModal } from './InterestList';
+import AuctionQueueModal from './AuctionQueueModal';
 
 export default function Auction({ room, players, uid, isAdmin, code, onLeave }) {
   const now = useServerNow(200);
@@ -20,6 +30,8 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
   const myTeam = myTeams.includes(teamSel) ? teamSel : myTeams[0] || null;
   const [muted, setMutedState] = useState(isMuted());
   const [adminOpen, setAdminOpen] = useState(false);
+  const [interestOpen, setInterestOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
 
   /* ---- Timer engine: resolve expired phases (admin immediately, others as fallback) ---- */
   const ticking = useRef(false);
@@ -30,8 +42,22 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
     if (ticking.current || Date.now() - lastTry.current < 1000) return;
     ticking.current = true;
     lastTry.current = Date.now();
-    tick(code, players, isAdmin).catch((e) => console.warn('tick', e)).finally(() => { ticking.current = false; });
-  }, [now, end, isAdmin, code, players]);
+    (async () => {
+      let singleTeam = null;
+      if (
+        isAdmin &&
+        a.state === 'bidding' &&
+        a.bid == null &&
+        room.settings?.autoSellSingleInterest &&
+        (room.interestCounts?.[a.playerId] || 0) === 1
+      ) {
+        singleTeam = await findSingleInterestedTeam(code, activeTeams(room), a.playerId);
+      }
+      await tick(code, players, isAdmin, singleTeam);
+    })()
+      .catch((e) => console.warn('tick', e))
+      .finally(() => { ticking.current = false; });
+  }, [now, end, isAdmin, code, players, a.state, a.bid, a.playerId, room]);
 
   /* ---- Sounds ---- */
   const prev = useRef({ seq: a.seq, hist: a.history?.length || 0, state: a.state, sec: null });
@@ -45,6 +71,7 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
     }
     prev.current = { ...p, seq: a.seq, hist: hl, state: a.state };
   }, [a.seq, a.history?.length, a.state]);
+
   useEffect(() => {
     if (a.state !== 'bidding' || remaining == null) return;
     const sec = Math.ceil(remaining / 1000);
@@ -52,8 +79,20 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
     prev.current.sec = sec;
   }, [remaining, a.state]);
 
+  /* ---- Custom bid rejection feedback for requesting owner ---- */
+  const lastFeedbackId = useRef(a.customBidFeedback?.id || null);
+  useEffect(() => {
+    const fb = a.customBidFeedback;
+    if (!fb?.id || fb.id === lastFeedbackId.current) return;
+    lastFeedbackId.current = fb.id;
+    if (fb.status === 'rejected' && fb.uid === uid) {
+      toast('Custom bid rejected', 'error');
+    }
+  }, [a.customBidFeedback, uid]);
+
   const player = players[a.playerId];
   const setName = player ? setKeyFor(player, room.settings) : null;
+  const effTimer = effectiveTimerSeconds(room.settings);
 
   return (
     <div className="max-w-7xl mx-auto p-3 sm:p-4 pb-10">
@@ -62,7 +101,15 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
           <button onClick={() => { setMuted(!muted); setMutedState(!muted); }} className="panel w-11 h-11 grid place-items-center text-lg" title="Mute">
             {muted ? '🔇' : '🔊'}
           </button>
-          {isAdmin && <Btn className="!px-3 h-11 text-sm" onClick={() => setAdminOpen(true)}>⚙ Admin</Btn>}
+          {(myTeam || isAdmin) && (
+            <Btn variant="ghost" className="!px-3 h-11 text-sm" onClick={() => setInterestOpen(true)}>📋 Interest</Btn>
+          )}
+          {isAdmin && (
+            <>
+              <Btn variant="ghost" className="!px-3 h-11 text-sm" onClick={() => setQueueOpen(true)}>📑 Queue</Btn>
+              <Btn className="!px-3 h-11 text-sm" onClick={() => setAdminOpen(true)}>⚙ Admin</Btn>
+            </>
+          )}
         </>
       } />
 
@@ -72,7 +119,11 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
         </span>
         {setName && <span className="rounded-full bg-white/10 px-3 py-1">Set: {setName}</span>}
         <span className="text-slate-400">Player {Math.min((room.pos ?? -1) + 1, room.queue?.length || 0)} / {room.queue?.length || 0}</span>
-        <span className="text-slate-400">· Timer {room.settings.timer}s</span>
+        {room.settings?.acceleratedMode ? (
+          <span className="rounded-full bg-amber-500/20 text-amber-300 px-2.5 py-0.5 font-semibold">⚡ 10s Accelerated</span>
+        ) : (
+          <span className="text-slate-400">· Timer {effTimer}s</span>
+        )}
         {myTeams.length > 1 && (
           <div className="flex gap-1 ml-auto">
             <span className="text-slate-400 self-center mr-1">Bid as</span>
@@ -93,7 +144,23 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
       </div>
 
       <ResultOverlay room={room} players={players} />
-      {isAdmin && <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} room={room} players={players} code={code} uid={uid} />}
+      <InterestModal open={interestOpen} onClose={() => setInterestOpen(false)} room={room} players={players} uid={uid} isAdmin={isAdmin} code={code} />
+      {isAdmin && (
+        <>
+          <AuctionQueueModal open={queueOpen} onClose={() => setQueueOpen(false)} room={room} players={players} code={code} />
+          <AdminPanel
+            open={adminOpen}
+            onClose={() => setAdminOpen(false)}
+            room={room}
+            players={players}
+            code={code}
+            uid={uid}
+            onOpenQueue={() => { setAdminOpen(false); setQueueOpen(true); }}
+            onOpenInterest={() => { setAdminOpen(false); setInterestOpen(true); }}
+          />
+          <CustomBidApprovalModal room={room} players={players} code={code} />
+        </>
+      )}
     </div>
   );
 }
@@ -102,7 +169,7 @@ export default function Auction({ room, players, uid, isAdmin, code, onLeave }) 
 
 function Stage({ room, players, uid, isAdmin, code, now, remaining, myTeam }) {
   const a = room.auction;
-  const next = room.queue?.slice((room.pos ?? -1) + 1).find((id) => !room.sales?.[id]);
+  const next = room.queue?.slice((room.pos ?? -1) + 1).find((id) => isEligibleInQueue(room, id) && !shouldAutoSkipZeroInterest(room, id));
 
   if (a.state === 'waiting') {
     return (
@@ -136,7 +203,9 @@ function Stage({ room, players, uid, isAdmin, code, now, remaining, myTeam }) {
   const leader = a.leader ? TEAMS[a.leader] : null;
   const accent = leader?.primary || '#f5c542';
   const paused = a.state === 'paused';
-  const timerTotal = a.duration || room.settings.timer * 1000;
+  const timerTotal = a.duration || effectiveTimerSeconds(room.settings) * 1000;
+  const showInterest = room.interestActive || Object.keys(room.interestCounts || {}).length > 0;
+  const interestCount = room.interestCounts?.[player.id] || 0;
 
   return (
     <>
@@ -151,10 +220,10 @@ function Stage({ room, players, uid, isAdmin, code, now, remaining, myTeam }) {
                 <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/10 rounded px-2 py-0.5">{player.category}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase leading-tight break-words">{player.name}</h2>
-              <p className="text-slate-300 text-sm sm:text-base mt-1">{ROLE_ICON[player.role]} {player.role} · {player.country}</p>
+              <p className="text-slate-300 text-sm sm:text-base mt-1">{ROLE_ICON[player.role]} {player.role} · {player.country}{player.state ? ` (${player.state})` : ''}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 mt-4 text-sm">
+          <div className={`grid ${showInterest ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-4 text-sm`}>
             <div className="bg-ink/50 rounded-xl px-3 py-2">
               <p className="text-[10px] uppercase tracking-wider text-slate-500">Base price</p>
               <p className="font-display text-xl">{fmt(player.basePrice)}</p>
@@ -163,6 +232,12 @@ function Stage({ room, players, uid, isAdmin, code, now, remaining, myTeam }) {
               <p className="text-[10px] uppercase tracking-wider text-slate-500">Previous team</p>
               <div className="font-display text-xl">{player.previousTeam ? <TeamChip id={player.previousTeam} className="!text-sm" /> : '—'}</div>
             </div>
+            {showInterest && (
+              <div className="bg-ink/50 rounded-xl px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">Interested teams</p>
+                <p className="font-display text-xl text-gold">{interestCount}</p>
+              </div>
+            )}
           </div>
 
           <div className="mt-5 flex items-center gap-4">
@@ -183,15 +258,24 @@ function Stage({ room, players, uid, isAdmin, code, now, remaining, myTeam }) {
           </div>
         </div>
         {paused && (
-          <div className="absolute inset-0 bg-ink/70 backdrop-blur-[2px] grid place-items-center">
-            <p className="font-display text-5xl tracking-[0.3em] text-gold animate-pulse">PAUSED</p>
+          <div className="absolute inset-0 bg-ink/75 backdrop-blur-[2px] grid place-items-center p-4 text-center">
+            {a.customBid ? (
+              <div className="space-y-1">
+                <p className="font-display text-2xl sm:text-3xl tracking-wider text-gold">CUSTOM BID REQUEST</p>
+                <p className="text-sm sm:text-base text-white">
+                  <b>{a.customBid.team}</b> wants to bid <b className="text-gold">{fmt(a.customBid.amount)}</b> — waiting for admin approval…
+                </p>
+              </div>
+            ) : (
+              <p className="font-display text-5xl tracking-[0.3em] text-gold animate-pulse">PAUSED</p>
+            )}
           </div>
         )}
       </div>
 
       {a.state.startsWith('rtm') && <RtmPanel room={room} players={players} uid={uid} code={code} />}
       {(a.state === 'bidding' || paused) && <BidButton room={room} players={players} uid={uid} code={code} now={now} myTeam={myTeam} />}
-      {isAdmin && <AdminQuick room={room} code={code} />}
+      {isAdmin && <AdminQuick room={room} players={players} code={code} />}
     </>
   );
 }
@@ -220,6 +304,8 @@ function CircleTimer({ remaining, total, paused, label }) {
 
 function BidButton({ room, players, uid, code, now, myTeam }) {
   const [busy, setBusy] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customInput, setCustomInput] = useState('');
   const a = room.auction;
   if (!myTeam) return <div className="panel p-4 text-center text-slate-400 text-sm">You're spectating (no franchise).</div>;
   const t = TEAMS[myTeam];
@@ -227,6 +313,7 @@ function BidButton({ room, players, uid, code, now, myTeam }) {
   const amount = currentNextBid(room, player);
   const block = bidBlock(room, players, myTeam, now);
   const leading = a.leader === myTeam;
+  const customEnabled = room.settings?.customBidsEnabled !== false;
 
   const bid = async () => {
     setBusy(true);
@@ -234,18 +321,123 @@ function BidButton({ room, players, uid, code, now, myTeam }) {
     setBusy(false);
   };
 
+  const parsedCustom = parseMoney(customInput);
+  const customBlock = customOpen ? customBidBlock(room, players, myTeam, parsedCustom, now) : null;
+
+  const submitCustom = async () => {
+    if (customBlock) return;
+    setBusy(true);
+    const res = await run(() => requestCustomBid(code, players, uid, myTeam, a.playerId, parsedCustom));
+    setBusy(false);
+    if (res === 'pending') {
+      toast('Custom bid sent to admin for approval', 'info');
+      setCustomOpen(false);
+      setCustomInput('');
+    } else if (res === 'auto') {
+      toast(`Custom bid ${fmt(parsedCustom)} accepted!`, 'ok');
+      setCustomOpen(false);
+      setCustomInput('');
+    }
+  };
+
   return (
     <div>
-      <button onClick={bid} disabled={!!block || busy}
-        className={`w-full rounded-2xl py-5 sm:py-6 font-display text-3xl sm:text-4xl uppercase tracking-wider transition active:scale-[0.98] disabled:active:scale-100 flex items-center justify-center gap-3 ${block ? 'opacity-50 grayscale-[0.4]' : 'shadow-[0_8px_40px_-8px_rgba(245,197,66,0.6)]'}`}
-        style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`, color: t.text, border: '2px solid #f5c542' }}>
-        <TeamLogo id={myTeam} size={44} />
-        {busy ? 'Bidding…' : leading ? 'Leading ✓' : `BID ${fmt(amount)}`}
-      </button>
+      <div className={`flex gap-2 ${customEnabled ? 'flex-col sm:flex-row' : ''}`}>
+        <button onClick={bid} disabled={!!block || busy}
+          className={`flex-1 rounded-2xl py-5 sm:py-6 font-display text-3xl sm:text-4xl uppercase tracking-wider transition active:scale-[0.98] disabled:active:scale-100 flex items-center justify-center gap-3 ${block ? 'opacity-50 grayscale-[0.4]' : 'shadow-[0_8px_40px_-8px_rgba(245,197,66,0.6)]'}`}
+          style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})`, color: t.text, border: '2px solid #f5c542' }}>
+          <TeamLogo id={myTeam} size={44} />
+          {busy ? 'Bidding…' : leading ? 'Leading ✓' : `BID ${fmt(amount)}`}
+        </button>
+        {customEnabled && (
+          <Btn
+            variant="ghost"
+            disabled={!!block || busy}
+            onClick={() => {
+              setCustomInput(fmt(amount + increment(amount), { rupee: false }).replace('Rs ', ''));
+              setCustomOpen(true);
+            }}
+            className="sm:w-40 py-4 font-display text-lg uppercase tracking-wider border-gold/50 text-gold"
+          >
+            ⚡ Custom bid
+          </Btn>
+        )}
+      </div>
       <p className={`text-center text-sm mt-2 min-h-5 ${leading ? 'text-emerald-400' : 'text-amber-300/90'}`}>
         {block ? `⚠ ${block}` : `Next increment +${fmt(increment(amount))}`}
       </p>
+
+      <Modal open={customOpen} onClose={() => setCustomOpen(false)} title={`Custom Bid — ${myTeam}`}>
+        <div className="space-y-4">
+          <p className="text-sm text-slate-300">
+            Jump straight to any price for <b>{player?.name}</b> (current: <b className="text-gold">{a.bid != null ? fmt(a.bid) : `Base ${fmt(player?.basePrice)}`}</b>).
+          </p>
+          <Field
+            label="Bid amount (e.g. 6 Cr, 650 L, 6.5)"
+            hint={parsedCustom != null ? `Parsed amount: ${fmt(parsedCustom)}` : 'Enter a valid amount like 6 Cr or 85 L'}
+          >
+            <input
+              autoFocus
+              className={`${inputCls} text-lg font-display`}
+              value={customInput}
+              onChange={(e) => setCustomInput(e.target.value)}
+              placeholder="e.g. 6 Cr"
+              onKeyDown={(e) => { if (e.key === 'Enter' && !customBlock && !busy) submitCustom(); }}
+            />
+          </Field>
+          {customBlock && <p className="text-xs text-amber-300">⚠ {customBlock}</p>}
+          <div className="flex gap-2 justify-end">
+            <Btn variant="ghost" onClick={() => setCustomOpen(false)}>Cancel</Btn>
+            <Btn disabled={!!customBlock || busy} onClick={submitCustom}>
+              {room.settings?.customBidsAutoApprove ? `Bid ${parsedCustom != null ? fmt(parsedCustom) : ''}` : `Request ${parsedCustom != null ? fmt(parsedCustom) : ''}`}
+            </Btn>
+          </div>
+        </div>
+      </Modal>
     </div>
+  );
+}
+
+function CustomBidApprovalModal({ room, players, code }) {
+  const a = room.auction || {};
+  const req = a.customBid;
+  const [busy, setBusy] = useState(false);
+  if (!req) return null;
+  const player = players[a.playerId];
+  const t = TEAMS[req.team];
+
+  return (
+    <Modal open={true} onClose={() => {}} title="Custom Bid Approval">
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 bg-ink/50 rounded-xl p-3">
+          <TeamLogo id={req.team} size={44} />
+          <div>
+            <p className="text-base font-semibold">
+              <span className="text-gold">{t?.name || req.team}</span> wants to bid <span className="text-gold font-display text-2xl">{fmt(req.amount)}</span>
+            </p>
+            <p className="text-xs text-slate-400">
+              For {player?.name} (current: {a.bid != null ? fmt(a.bid) : 'No bids yet'}) · Timer is paused
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Btn variant="green" className="py-3 text-base" disabled={busy} onClick={async () => {
+            setBusy(true);
+            await run(() => approveCustomBid(code, players));
+            setBusy(false);
+          }}>
+            ✓ Approve
+          </Btn>
+          <Btn variant="danger" className="py-3 text-base" disabled={busy} onClick={async () => {
+            setBusy(true);
+            await run(() => rejectCustomBid(code));
+            setBusy(false);
+          }}>
+            ✕ Reject
+          </Btn>
+        </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -311,20 +503,33 @@ function RtmPanel({ room, players, uid, code }) {
   );
 }
 
-function AdminQuick({ room, code }) {
+function AdminQuick({ room, players, code }) {
   const a = room.auction;
   const [busy, setBusy] = useState(false);
   const go = async (fn) => { setBusy(true); await run(fn); setBusy(false); };
+  const isBidding = a.state === 'bidding' || a.pausedFrom === 'bidding';
+  const hasUndo = (room.adminUndo?.length || 0) > 0;
+
   return (
     <div className="flex flex-wrap gap-2 justify-center">
       {a.state === 'paused'
-        ? <Btn variant="green" disabled={busy} onClick={() => go(() => resumeAuction(code))}>▶ Resume</Btn>
+        ? <Btn variant="green" disabled={busy || !!a.customBid} onClick={() => go(() => resumeAuction(code))}>▶ Resume</Btn>
         : <Btn variant="ghost" disabled={busy} onClick={() => go(() => pauseAuction(code))}>⏸ Pause</Btn>}
-      {(a.state === 'bidding' || a.pausedFrom === 'bidding') && (
+      {isBidding && (
         <>
+          <Btn variant="gold" disabled={busy} onClick={() => go(() => advanceCurrentNow(code, players))} title="End current lot now (SOLD or UNSOLD)">
+            ⚡ Advance
+          </Btn>
+          <Btn variant="danger" disabled={busy || a.bid != null} onClick={() => go(() => nextPlayerNow(code))} title="Skip current player (when no bids) and load next">
+            ⏭ Next player
+          </Btn>
           <Btn variant="ghost" disabled={busy || !a.history?.length} onClick={() => go(() => undoLastBid(code))}>↶ Undo bid</Btn>
-          <Btn variant="danger" disabled={busy} onClick={() => go(() => skipPlayer(code))}>Skip → Unsold</Btn>
         </>
+      )}
+      {hasUndo && (
+        <Btn variant="ghost" disabled={busy} onClick={() => go(() => undoLastAdminAction(code))}>
+          ↶ Undo admin
+        </Btn>
       )}
     </div>
   );

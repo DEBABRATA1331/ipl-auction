@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   pauseAuction, resumeAuction, skipPlayer, undoLastBid, undoLastSale,
-  setTimerLength, manualAssign, startAccelerated, setTeamOwner, kickMember, endAuction,
+  advanceCurrentNow, nextPlayerNow, undoLastAdminAction,
+  setTimerLength, updateSettings, manualAssign, startAccelerated, setTeamOwner, kickMember, endAuction,
 } from '../lib/actions';
 import { activeTeams, purchaseBlock, teamStats } from '../lib/rules';
 import { fmt, parseMoney } from '../lib/money';
 import { TEAMS } from '../lib/constants';
 import { Btn, Field, Modal, TeamLogo, inputCls, run } from './ui';
 
-export default function AdminPanel({ open, onClose, room, players, code, uid }) {
+export default function AdminPanel({ open, onClose, room, players, code, uid, onOpenQueue, onOpenInterest }) {
   const a = room.auction || {};
+  const s = room.settings;
   const teams = activeTeams(room);
   const members = Object.entries(room.members || {}).sort((a1, a2) => a1[1].joinedAt - a2[1].joinedAt);
 
-  const [timerDraft, setTimerDraft] = useState(room.settings.timer);
-  useEffect(() => { setTimerDraft(room.settings.timer); }, [room.settings.timer]);
+  const [timerDraft, setTimerDraft] = useState(s.timer);
+  useEffect(() => { setTimerDraft(s.timer); }, [s.timer]);
 
   // Manual assign state
   const [assignQuery, setAssignQuery] = useState('');
@@ -63,8 +65,12 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
   const canStartAccel = ['complete', 'waiting'].includes(a.state);
   const lastSaleId = room.saleLog?.[room.saleLog.length - 1];
   const lastSalePlayer = lastSaleId ? players[lastSaleId] : null;
+  const lastUndo = room.adminUndo?.[room.adminUndo.length - 1];
   const isBidding = a.state === 'bidding' || a.pausedFrom === 'bidding';
   const canPause = ['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match', 'sold', 'unsold'].includes(a.state);
+
+  const toggleSetting = (key, value, label) =>
+    run(() => updateSettings(code, { [key]: value }, `${label}: ${value ? 'ON' : 'OFF'}`));
 
   return (
     <Modal open={open} onClose={onClose} title="Admin Controls" wide>
@@ -74,37 +80,82 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
           <h3 className="font-display uppercase tracking-wider text-gold text-sm">Live Auction Controls</h3>
           <div className="flex flex-wrap gap-2">
             {a.state === 'paused' ? (
-              <Btn variant="green" onClick={() => run(() => resumeAuction(code), 'Auction resumed')}>▶ Resume</Btn>
+              <Btn variant="green" disabled={!!a.customBid} onClick={() => run(() => resumeAuction(code), 'Auction resumed')}>▶ Resume</Btn>
             ) : (
               <Btn variant="ghost" disabled={!canPause} onClick={() => run(() => pauseAuction(code), 'Auction paused')}>⏸ Pause</Btn>
             )}
+            <Btn variant="gold" disabled={!isBidding && a.state !== 'sold' && a.state !== 'unsold'}
+              onClick={() => run(() => advanceCurrentNow(code, players))}>
+              ⚡ Advance now
+            </Btn>
+            <Btn variant="danger" disabled={!['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match', 'waiting', 'sold', 'unsold'].includes(a.state === 'paused' ? a.pausedFrom : a.state) || a.bid != null}
+              onClick={() => run(() => nextPlayerNow(code))}>
+              ⏭ Next player
+            </Btn>
             <Btn variant="danger" disabled={!['bidding', 'rtm_offer', 'rtm_raise', 'rtm_match'].includes(a.state === 'paused' ? a.pausedFrom : a.state)}
-              onClick={() => run(() => skipPlayer(code), 'Marked unsold')}>
+              onClick={() => run(() => skipPlayer(code))}>
               Skip → Unsold
             </Btn>
             <Btn variant="ghost" disabled={!isBidding || !a.history?.length}
-              onClick={() => run(() => undoLastBid(code), 'Last bid undone')}>
+              onClick={() => run(() => undoLastBid(code))}>
               ↶ Undo last bid
             </Btn>
             <Btn variant="ghost" disabled={!lastSaleId}
-              onClick={() => confirm(`Undo sale of ${lastSalePlayer?.name || lastSaleId} and refund purse?`) && run(() => undoLastSale(code), 'Last sale undone')}>
+              onClick={() => confirm(`Undo sale of ${lastSalePlayer?.name || lastSaleId} and refund purse?`) && run(() => undoLastSale(code))}>
               ↶ Undo last sale {lastSalePlayer ? `(${lastSalePlayer.name})` : ''}
             </Btn>
+            {lastUndo && (
+              <Btn variant="ghost" onClick={() => run(() => undoLastAdminAction(code))}>
+                ↶ Undo admin ({lastUndo.label})
+              </Btn>
+            )}
           </div>
+
+          <div className="flex flex-wrap gap-2">
+            {onOpenQueue && (
+              <Btn variant="ghost" className="!py-2 text-sm" onClick={onOpenQueue}>📑 Open Auction Queue</Btn>
+            )}
+            {onOpenInterest && (
+              <Btn variant="ghost" className="!py-2 text-sm" onClick={onOpenInterest}>📋 Edit Team Interest Lists</Btn>
+            )}
+          </div>
+
           <div className="bg-ink/40 rounded-xl p-3 flex flex-wrap items-center gap-3">
             <div className="flex-1 min-w-[200px]">
-              <p className="text-xs uppercase tracking-wider text-slate-400">Bid timer length: <b className="text-gold">{timerDraft}s</b></p>
-              <input type="range" min={20} max={60} step={1} className="w-full mt-1" value={timerDraft}
+              <p className="text-xs uppercase tracking-wider text-slate-400">
+                Bid timer length: <b className="text-gold">{timerDraft}s</b>
+                {s.acceleratedMode && <span className="ml-2 text-amber-300">(Overridden by 10s Accelerated mode)</span>}
+              </p>
+              <input type="range" min={10} max={60} step={1} className="w-full mt-1" value={timerDraft}
                 onChange={(e) => setTimerDraft(parseInt(e.target.value, 10))} />
             </div>
-            <Btn variant="ghost" className="!py-2 text-sm" disabled={timerDraft === room.settings.timer}
-              onClick={() => run(() => setTimerLength(code, timerDraft), `Timer set to ${timerDraft}s`)}>
+            <Btn variant="ghost" className="!py-2 text-sm" disabled={timerDraft === s.timer}
+              onClick={() => run(() => setTimerLength(code, timerDraft), `Timer set to ${timerDraft}s (applies next bid)`)}>
               Apply timer
             </Btn>
           </div>
         </section>
 
-        {/* 2. Manual assign */}
+        {/* 2. Speed & Custom Bid Settings */}
+        <section className="space-y-2 border-t border-line pt-4">
+          <h3 className="font-display uppercase tracking-wider text-gold text-sm">Speed & Custom Bid Options</h3>
+          <div className="flex flex-wrap gap-2">
+            <ToggleBtn label="Custom bids" on={s.customBidsEnabled !== false}
+              onClick={() => toggleSetting('customBidsEnabled', s.customBidsEnabled === false, 'Custom bids')} />
+            {s.customBidsEnabled !== false && (
+              <ToggleBtn label="Auto-approve custom bids" on={Boolean(s.customBidsAutoApprove)}
+                onClick={() => toggleSetting('customBidsAutoApprove', !s.customBidsAutoApprove, 'Auto-approve custom bids')} />
+            )}
+            <ToggleBtn label="Skip 0-interest players" on={s.skipZeroInterest !== false}
+              onClick={() => toggleSetting('skipZeroInterest', s.skipZeroInterest === false, 'Skip 0-interest players')} />
+            <ToggleBtn label="Auto-sell single interest at base" on={Boolean(s.autoSellSingleInterest)}
+              onClick={() => toggleSetting('autoSellSingleInterest', !s.autoSellSingleInterest, 'Auto-sell single interest')} />
+            <ToggleBtn label="Accelerated mode (10s timer)" on={Boolean(s.acceleratedMode)}
+              onClick={() => toggleSetting('acceleratedMode', !s.acceleratedMode, 'Accelerated 10s mode')} />
+          </div>
+        </section>
+
+        {/* 3. Manual assign */}
         <section className="space-y-3 border-t border-line pt-4">
           <h3 className="font-display uppercase tracking-wider text-gold text-sm">Manual Assign Player</h3>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -129,12 +180,12 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
           </div>
           {assignWarn && <p className="text-xs text-amber-300">⚠ Warning: {assignWarn}</p>}
           <Btn variant="blue" disabled={!selectedPlayer || !assignTeam || parsedPrice == null || parsedPrice < 0}
-            onClick={() => run(() => manualAssign(code, selectedPlayer.id, assignTeam, parsedPrice), `Assigned ${selectedPlayer.name} to ${assignTeam}`)}>
+            onClick={() => run(() => manualAssign(code, selectedPlayer.id, assignTeam, parsedPrice))}>
             Assign {selectedPlayer?.name || 'player'} → {assignTeam} ({parsedPrice != null ? fmt(parsedPrice) : '—'})
           </Btn>
         </section>
 
-        {/* 3. Accelerated round */}
+        {/* 4. Accelerated round */}
         <section className="space-y-3 border-t border-line pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display uppercase tracking-wider text-gold text-sm">Accelerated Round ({unsoldPlayers.length} unsold)</h3>
@@ -162,7 +213,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
                 })}
               </div>
               <Btn disabled={!canStartAccel || !accelIds.length}
-                onClick={async () => { const ok = await run(() => startAccelerated(code, accelIds), `Accelerated round queued (${accelIds.length})`); if (ok !== undefined) onClose(); }}>
+                onClick={async () => { const ok = await run(() => startAccelerated(code, accelIds)); if (ok !== undefined) onClose(); }}>
                 Queue Accelerated Round ({accelIds.length} players)
               </Btn>
               {!canStartAccel && <p className="text-[11px] text-slate-400">Available once the current lot / set finishes.</p>}
@@ -170,7 +221,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
           )}
         </section>
 
-        {/* 4. Franchise assignment & members */}
+        {/* 5. Franchise assignment & members */}
         <section className="space-y-3 border-t border-line pt-4">
           <h3 className="font-display uppercase tracking-wider text-gold text-sm">Franchises & Players</h3>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -194,7 +245,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
                 <div key={mUid} className="flex items-center gap-2 bg-ink/40 rounded-lg px-2.5 py-1 text-xs">
                   <span>{m.name}</span>
                   <button className="text-red-400 hover:underline"
-                    onClick={() => confirm(`Kick ${m.name} from the room?`) && run(() => kickMember(code, mUid), `Removed ${m.name}`)}>
+                    onClick={() => confirm(`Kick ${m.name} from the room?`) && run(() => kickMember(code, mUid))}>
                     Kick
                   </button>
                 </div>
@@ -203,7 +254,7 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
           )}
         </section>
 
-        {/* 5. End auction */}
+        {/* 6. End auction */}
         <section className="border-t border-line pt-4 flex justify-between items-center gap-3">
           <p className="text-xs text-slate-400">You can reopen the auction later from the summary screen.</p>
           <Btn variant="danger" onClick={async () => {
@@ -216,5 +267,16 @@ export default function AdminPanel({ open, onClose, room, players, code, uid }) 
         </section>
       </div>
     </Modal>
+  );
+}
+
+function ToggleBtn({ label, on, onClick }) {
+  return (
+    <button onClick={onClick} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${on ? 'border-gold text-gold bg-gold/10' : 'border-line text-slate-400'}`}>
+      <span className={`w-7 h-3.5 rounded-full relative transition ${on ? 'bg-gold' : 'bg-slate-600'}`}>
+        <span className={`absolute top-0.5 w-2.5 h-2.5 rounded-full bg-ink transition-all ${on ? 'left-3.5' : 'left-0.5'}`} />
+      </span>
+      {label}
+    </button>
   );
 }

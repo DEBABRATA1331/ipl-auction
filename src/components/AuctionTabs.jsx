@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { TEAMS, SQUAD_MIN, SQUAD_MAX, OVERSEAS_MAX } from '../lib/constants';
-import { activeTeams, teamStats, setKeyFor } from '../lib/rules';
+import { activeTeams, teamStats, setKeyFor, isEligibleInQueue, shouldAutoSkipZeroInterest } from '../lib/rules';
 import { fmt } from '../lib/money';
 import { TeamLogo, TeamChip, inputCls } from './ui';
 import { PlayerLine, SquadGroups, TYPE_TAG } from './PlayerBits';
@@ -30,12 +30,12 @@ export default function AuctionTabs({ room, players, myTeam }) {
     const start = Math.max(0, (room.pos ?? -1) + 1);
     const list = (room.queue || [])
       .slice(start)
-      .filter((pid) => !room.sales?.[pid] && players[pid])
+      .filter((pid) => isEligibleInQueue(room, pid) && players[pid])
       .map((pid) => ({ ...players[pid], setName: setKeyFor(players[pid], room.settings) }));
     if (!q.trim()) return list;
     const ql = q.toLowerCase();
     return list.filter((p) => p.name.toLowerCase().includes(ql) || p.setName.toLowerCase().includes(ql) || p.role.toLowerCase().includes(ql));
-  }, [room.queue, room.pos, room.sales, room.settings, players, q]);
+  }, [room.queue, room.pos, room.sales, room.removed, room.settings, players, q]);
 
   const soldList = useMemo(() => {
     const ql = q.toLowerCase();
@@ -192,9 +192,16 @@ export default function AuctionTabs({ room, players, myTeam }) {
               <ul className="space-y-1.5">
                 {upcoming.slice(0, 120).map((p) => {
                   const inCurrent = currentSet && p.setName === currentSet;
+                  const intCount = room.interestCounts?.[p.id] || 0;
+                  const autoSkip = shouldAutoSkipZeroInterest(room, p.id);
                   return (
-                    <li key={p.id} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 ${inCurrent ? 'bg-gold/10 border border-gold/30' : 'bg-ink/40'}`}>
+                    <li key={p.id} className={`flex items-center gap-2 rounded-xl px-2.5 py-2 ${inCurrent ? 'bg-gold/10 border border-gold/30' : 'bg-ink/40'} ${autoSkip ? 'opacity-60' : ''}`}>
                       <PlayerLine p={p} sub={p.setName} />
+                      {(room.interestActive || intCount > 0) && (
+                        <span className={`text-[10px] rounded px-1.5 py-0.5 shrink-0 ${autoSkip ? 'bg-amber-500/20 text-amber-300' : 'bg-white/10 text-slate-300'}`}>
+                          {autoSkip ? 'Auto-skip' : `♥ ${intCount}`}
+                        </span>
+                      )}
                       <span className="text-xs font-semibold text-gold shrink-0">{fmt(p.basePrice)}</span>
                     </li>
                   );

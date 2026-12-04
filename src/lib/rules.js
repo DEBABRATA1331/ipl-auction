@@ -1,4 +1,7 @@
-import { TEAM_IDS, ROLES, CATEGORIES, SQUAD_MIN, SQUAD_MAX, OVERSEAS_MAX, MIN_SLOT_PRICE } from './constants';
+import {
+  TEAM_IDS, ROLES, CATEGORIES, SQUAD_MIN, SQUAD_MAX, OVERSEAS_MAX, MIN_SLOT_PRICE,
+  MAIN_NATIONS, nationGroupFor,
+} from './constants';
 import { isOverseas, isCapped } from './players';
 import { fmt, nextBidAmount } from './money';
 
@@ -61,7 +64,29 @@ export function bidBlock(room, players, teamId, now) {
   return purchaseBlock(teamStats(room, players, teamId), player, currentNextBid(room, player));
 }
 
+export function customBidBlock(room, players, teamId, amount, now) {
+  if (room.settings?.customBidsEnabled === false) return 'Custom bids are disabled';
+  const a = room.auction || {};
+  const t = room.teams?.[teamId];
+  if (!t?.active) return 'Team not in auction';
+  if (a.customBid) return 'A custom bid request is pending';
+  if (a.state === 'paused') return 'Auction paused';
+  if (a.state !== 'bidding') return 'Bidding closed';
+  if (now != null && endsAt(a) != null && now >= endsAt(a)) return "Time's up";
+  if (a.leader === teamId) return "You're already the highest bidder";
+  const player = players?.[a.playerId];
+  if (!player) return 'Loading…';
+  if (amount == null || isNaN(amount) || amount <= 0) return 'Enter a valid bid amount';
+  if (a.bid != null && amount <= a.bid) return `Must be higher than ${fmt(a.bid)}`;
+  if (a.bid == null && amount < player.basePrice) return `Must be at least base price (${fmt(player.basePrice)})`;
+  return purchaseBlock(teamStats(room, players, teamId), player, amount);
+}
+
 /* ---------------- Timer ---------------- */
+
+export function effectiveTimerSeconds(settings) {
+  return settings?.acceleratedMode ? 10 : (settings?.timer ?? 30);
+}
 
 export function endsAt(auction) {
   if (!auction?.timerStart || auction.duration == null) return null;
@@ -115,6 +140,57 @@ export function buildQueue(players, settings, excludeIds = new Set()) {
     queue.push(...(settings.shuffle ? shuffleArr(buckets[k]) : buckets[k]));
   }
   return queue;
+}
+
+export function isEligibleInQueue(room, pid) {
+  return !room.sales?.[pid] && !room.removed?.[pid];
+}
+
+export function shouldAutoSkipZeroInterest(room, pid) {
+  return Boolean(
+    room.round === 'main' &&
+    room.settings?.skipZeroInterest !== false &&
+    room.interestActive &&
+    (room.interestCounts?.[pid] || 0) === 0,
+  );
+}
+
+/* ---------------- Grouping (Set / State / Nation) ---------------- */
+
+export function groupPlayers(list, mode, settings) {
+  const buckets = {};
+  for (const p of list) {
+    let key;
+    if (mode === 'set') {
+      key = setKeyFor(p, settings);
+    } else if (mode === 'state') {
+      if (p.country !== 'India') continue;
+      key = p.state || 'Other Domestic';
+    } else {
+      key = nationGroupFor(p.country);
+    }
+    (buckets[key] ||= []).push(p);
+  }
+
+  let keys;
+  if (mode === 'set') {
+    const order = effectiveSetOrder(settings);
+    keys = [
+      ...order.filter((k) => buckets[k]),
+      ...Object.keys(buckets).filter((k) => !order.includes(k)).sort(),
+    ];
+  } else if (mode === 'state') {
+    keys = Object.keys(buckets).sort((a, b) => {
+      if (a === 'Other Domestic') return 1;
+      if (b === 'Other Domestic') return -1;
+      return a.localeCompare(b);
+    });
+  } else {
+    const order = [...MAIN_NATIONS, 'Associates'];
+    keys = order.filter((k) => buckets[k]);
+  }
+
+  return keys.map((key) => ({ key, items: buckets[key] }));
 }
 
 /* ---------------- RTM ---------------- */

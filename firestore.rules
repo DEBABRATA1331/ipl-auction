@@ -17,6 +17,12 @@ service cloud.firestore {
         allow write: if request.auth != null
                      && get(/databases/$(database)/documents/rooms/$(roomId)).data.adminUid == request.auth.uid;
       }
+
+      match /interests/{teamId} {
+        allow read, write: if request.auth != null
+          && (get(/databases/$(database)/documents/rooms/$(roomId)).data.teams[teamId].owner == request.auth.uid
+              || get(/databases/$(database)/documents/rooms/$(roomId)).data.adminUid == request.auth.uid);
+      }
     }
 
     // Used once per session to measure the offset between local and server clocks.

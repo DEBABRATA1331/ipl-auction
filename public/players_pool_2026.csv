@@ -1,386 +1,386 @@
-name,country,role,category,tier,basePrice,previousTeam
-Virat Kohli,India,Batter,Indian Capped,Marquee,2 Cr,
-Rohit Sharma,India,Batter,Indian Capped,Marquee,2 Cr,
-KL Rahul,India,WK-Batter,Indian Capped,Marquee,2 Cr,
-Ravindra Jadeja,India,All-rounder,Indian Capped,Marquee,2 Cr,
-Harshal Patel,India,Pace,Indian Capped,Marquee,2 Cr,
-Suryakumar Yadav,India,Batter,Indian Capped,Marquee,2 Cr,
-Shreyas Iyer,India,Batter,Indian Capped,Marquee,2 Cr,
-Abhishek Sharma,India,All-rounder,Indian Capped,Marquee,2 Cr,
-Jasprit Bumrah,India,Pace,Indian Capped,Marquee,2 Cr,
-Hardik Pandya,India,All-rounder,Indian Capped,Marquee,2 Cr,
-Shubman Gill,India,Batter,Indian Capped,Marquee,2 Cr,
-Sanju Samson,India,WK-Batter,Indian Capped,Marquee,2 Cr,
-Tilak Varma,India,Batter,Indian Capped,Marquee,2 Cr,
-Axar Patel,India,All-rounder,Indian Capped,Marquee,2 Cr,
-Arshdeep Singh,India,Pace,Indian Capped,Marquee,2 Cr,
-Varun Chakaravarthy,India,Spin,Indian Capped,Marquee,2 Cr,
-Ishan Kishan,India,WK-Batter,Indian Capped,Others,1 Cr,
-Rinku Singh,India,Batter,Indian Capped,Others,1 Cr,
-Shivam Dube,India,All-rounder,Indian Capped,Others,1 Cr,
-Kuldeep Yadav,India,Spin,Indian Capped,Others,1 Cr,
-Yashasvi Jaiswal,India,Batter,Indian Capped,Others,1 Cr,
-Rishabh Pant,India,WK-Batter,Indian Capped,Others,1 Cr,
-Washington Sundar,India,All-rounder,Indian Capped,Others,1 Cr,
-Vaibhav Sooryavanshi,India,Batter,Indian Capped,Others,1 Cr,
-Nitish Kumar Reddy,India,All-rounder,Indian Capped,Others,1 Cr,
-Ravi Bishnoi,India,Spin,Indian Capped,Others,1 Cr,
-Harshit Rana,India,Pace,Indian Capped,Others,1 Cr,
-Jitesh Sharma,India,WK-Batter,Indian Capped,Others,1 Cr,
-Prince Yadav,India,Pace,Indian Capped,Others,1 Cr,
-Mayank Yadav,India,Pace,Indian Capped,Others,1 Cr,
-Bhuvneshwar Kumar,India,Pace,Indian Capped,Others,1 Cr,
-Ruturaj Gaikwad,India,Batter,Indian Capped,Others,1 Cr,
-Riyan Parag,India,All-rounder,Indian Capped,Others,1 Cr,
-Mohammed Siraj,India,Pace,Indian Capped,Others,1 Cr,
-Avesh Khan,India,Pace,Indian Capped,Others,1 Cr,
-Mohammed Shami,India,Pace,Indian Capped,Others,1 Cr,
-Yuzvendra Chahal,India,Spin,Indian Capped,Others,1 Cr,
-Prithvi Shaw,India,Batter,Indian Capped,Others,1 Cr,
-Nitish Rana,India,Batter,Indian Capped,Others,1 Cr,
-Rajat Patidar,India,Batter,Indian Capped,Others,1 Cr,
-Venkatesh Iyer,India,All-rounder,Indian Capped,Others,1 Cr,
-Krunal Pandya,India,All-rounder,Indian Capped,Others,1 Cr,
-Deepak Chahar,India,Pace,Indian Capped,Others,1 Cr,
-Shardul Thakur,India,All-rounder,Indian Capped,Others,1 Cr,
-Sai Sudharsan,India,Batter,Indian Capped,Others,1 Cr,
-Kartik Sharma,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Ashutosh Sharma,India,Batter,Domestic-IPL,Others,1 Cr,
-Ashok Sharma,India,Pace,Domestic-IPL,Others,1 Cr,
-Jayant Yadav,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Manav Suthar,India,Spin,Domestic-IPL,Others,1 Cr,
-Akash Singh,India,Pace,Domestic-IPL,Others,1 Cr,
-Digvesh Rathi,India,Spin,Domestic-IPL,Others,1 Cr,
-Raghu Sharma,India,Spin,Domestic-IPL,Others,1 Cr,
-Raj Angad Bawa,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Suryansh Shedge,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Yash Thakur,India,Pace,Domestic-IPL,Others,1 Cr,
-Brijesh Sharma,India,Pace,Domestic-IPL,Others,1 Cr,
-Shubham Dubey,India,Batter,Domestic-IPL,Others,1 Cr,
-Aniket Verma,India,Batter,Domestic-IPL,Others,1 Cr,
-Praful Hinge,India,Pace,Domestic-IPL,Others,1 Cr,
-Sakib Hussain,India,Pace,Domestic-IPL,Others,1 Cr,
-Salil Arora,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-KS Bharat,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Shaik Rasheed,India,Batter,Domestic-IPL,Others,1 Cr,
-Ricky Bhui,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Satyanarayana Raju,India,Pace,Domestic-IPL,Others,1 Cr,
-Prithvi Raj Yarra,India,Pace,Domestic-IPL,Others,1 Cr,
-Abishek Porel,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Shahbaz Ahmed,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Akash Deep,India,Pace,Domestic-IPL,Others,1 Cr,
-Mukesh Kumar,India,Pace,Domestic-IPL,Others,1 Cr,
-Shashank Singh,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Yash Dhull,India,Batter,Domestic-IPL,Others,1 Cr,
-Priyansh Arya,India,Batter,Domestic-IPL,Others,1 Cr,
-Ayush Badoni,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Anuj Rawat,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Himmat Singh,India,Batter,Domestic-IPL,Others,1 Cr,
-Suyash Sharma,India,Spin,Domestic-IPL,Others,1 Cr,
-Navdeep Saini,India,Pace,Domestic-IPL,Others,1 Cr,
-Ishant Sharma,India,Pace,Domestic-IPL,Others,1 Cr,
-Suyash Prabhudessai,India,Batter,Domestic-IPL,Others,1 Cr,
-Lalit Yadav,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Arjun Tendulkar,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Urvil Patel,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Rahul Tewatia,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Anshul Kamboj,India,Pace,Domestic-IPL,Others,1 Cr,
-Mohit Sharma,India,Pace,Domestic-IPL,Others,1 Cr,
-Rishi Dhawan,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Vaibhav Arora,India,Pace,Domestic-IPL,Others,1 Cr,
-Tanmay Agarwal,India,Batter,Domestic-IPL,Others,1 Cr,
-Rahul Buddhi,India,Batter,Domestic-IPL,Others,1 Cr,
-Chama Milind,India,Pace,Domestic-IPL,Others,1 Cr,
-Abdul Samad,India,Batter,Domestic-IPL,Others,1 Cr,
-Umran Malik,India,Pace,Domestic-IPL,Others,1 Cr,
-Yudhvir Singh,India,Pace,Domestic-IPL,Others,1 Cr,
-Rasikh Salam Dar,India,Pace,Domestic-IPL,Others,1 Cr,
-Kumar Kushagra,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Virat Singh,India,Batter,Domestic-IPL,Others,1 Cr,
-Anukul Roy,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Devdutt Padikkal,India,Batter,Domestic-IPL,Others,1 Cr,
-Karun Nair,India,Batter,Domestic-IPL,Others,1 Cr,
-Mayank Agarwal,India,Batter,Domestic-IPL,Others,1 Cr,
-Manish Pandey,India,Batter,Domestic-IPL,Others,1 Cr,
-Abhinav Manohar,India,Batter,Domestic-IPL,Others,1 Cr,
-Shreyas Gopal,India,Spin,Domestic-IPL,Others,1 Cr,
-Manoj Bhandage,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Vijaykumar Vyshak,India,Pace,Domestic-IPL,Others,1 Cr,
-Prasidh Krishna,India,Pace,Domestic-IPL,Others,1 Cr,
-Sachin Baby,India,Batter,Domestic-IPL,Others,1 Cr,
-Vishnu Vinod,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Basil Thampi,India,Pace,Domestic-IPL,Others,1 Cr,
-Vignesh Puthur,India,Spin,Domestic-IPL,Others,1 Cr,
-Harpreet Bhatia,India,Batter,Domestic-IPL,Others,1 Cr,
-Kumar Kartikeya,India,Spin,Domestic-IPL,Others,1 Cr,
-Kuldeep Sen,India,Pace,Domestic-IPL,Others,1 Cr,
-Rahul Tripathi,India,Batter,Domestic-IPL,Others,1 Cr,
-Arshin Kulkarni,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Rajvardhan Hangargekar,India,Pace,Domestic-IPL,Others,1 Cr,
-Mukesh Choudhary,India,Pace,Domestic-IPL,Others,1 Cr,
-Ajinkya Rahane,India,Batter,Domestic-IPL,Others,1 Cr,
-Angkrish Raghuvanshi,India,Batter,Domestic-IPL,Others,1 Cr,
-Ayush Mhatre,India,Batter,Domestic-IPL,Others,1 Cr,
-Sarfaraz Khan,India,Batter,Domestic-IPL,Others,1 Cr,
-Musheer Khan,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Tanush Kotian,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Tushar Deshpande,India,Pace,Domestic-IPL,Others,1 Cr,
-Prabhsimran Singh,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Naman Dhir,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Nehal Wadhera,India,Batter,Domestic-IPL,Others,1 Cr,
-Anmolpreet Singh,India,Batter,Domestic-IPL,Others,1 Cr,
-Ramandeep Singh,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Harpreet Brar,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Ashwani Kumar,India,Pace,Domestic-IPL,Others,1 Cr,
-Gurnoor Brar,India,Pace,Domestic-IPL,Others,1 Cr,
-Sandeep Sharma,India,Pace,Domestic-IPL,Others,1 Cr,
-Mayank Markande,India,Spin,Domestic-IPL,Others,1 Cr,
-Siddharth Kaul,India,Pace,Domestic-IPL,Others,1 Cr,
-Karn Sharma,India,Spin,Domestic-IPL,Others,1 Cr,
-Kunal Singh Rathore,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Deepak Hooda,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Mahipal Lomror,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Abhijeet Tomar,India,Batter,Domestic-IPL,Others,1 Cr,
-Rahul Chahar,India,Spin,Domestic-IPL,Others,1 Cr,
-Khaleel Ahmed,India,Pace,Domestic-IPL,Others,1 Cr,
-Kamlesh Nagarkoti,India,Pace,Domestic-IPL,Others,1 Cr,
-Sheldon Jackson,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Prerak Mankad,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Jaydev Unadkat,India,Pace,Domestic-IPL,Others,1 Cr,
-Chetan Sakariya,India,Pace,Domestic-IPL,Others,1 Cr,
-Narayan Jagadeesan,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Shahrukh Khan,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Andre Siddarth,India,Batter,Domestic-IPL,Others,1 Cr,
-R Sai Kishore,India,Spin,Domestic-IPL,Others,1 Cr,
-M Siddharth,India,Spin,Domestic-IPL,Others,1 Cr,
-T Natarajan,India,Pace,Domestic-IPL,Others,1 Cr,
-Vijay Shankar,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Dhruv Jurel,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Priyam Garg,India,Batter,Domestic-IPL,Others,1 Cr,
-Sameer Rizvi,India,Batter,Domestic-IPL,Others,1 Cr,
-Prashant Veer,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Vipraj Nigam,India,Spin,Domestic-IPL,Others,1 Cr,
-Yash Dayal,India,Pace,Domestic-IPL,Others,1 Cr,
-Kartik Tyagi,India,Pace,Domestic-IPL,Others,1 Cr,
-Mohsin Khan,India,Pace,Domestic-IPL,Others,1 Cr,
-Shivam Mavi,India,Pace,Domestic-IPL,Others,1 Cr,
-Aditya Tare,India,WK-Batter,Domestic-IPL,Others,1 Cr,
-Akash Madhwal,India,Pace,Domestic-IPL,Others,1 Cr,
-Atharva Taide,India,Batter,Domestic-IPL,Others,1 Cr,
-Dhruv Shorey,India,Batter,Domestic-IPL,Others,1 Cr,
-Harsh Dubey,India,All-rounder,Domestic-IPL,Others,1 Cr,
-Umesh Yadav,India,Pace,Domestic-IPL,Others,1 Cr,
-Sibsankar Roy,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Saahil Jain,India,Batter,Domestic-Uncapped,Others,30 L,
-Mukhtar Hussain,India,Pace,Domestic-Uncapped,Others,30 L,
-Avinov Choudhury,India,Spin,Domestic-Uncapped,Others,30 L,
-Shashwat Rawat,India,Batter,Domestic-Uncapped,Others,30 L,
-Vishnu Solanki,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Atit Sheth,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Abhimanyu Singh Rajput,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Abhimanyu Easwaran,India,Batter,Domestic-Uncapped,Others,30 L,
-Sayan Ghosh,India,Pace,Domestic-Uncapped,Others,30 L,
-Sakibul Gani,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Bipin Saurabh,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Shivam Bhambri,India,Batter,Domestic-Uncapped,Others,30 L,
-Arslan Khan,India,Batter,Domestic-Uncapped,Others,30 L,
-Bhagmender Lather,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Hardik Chowdhary,India,Pace,Domestic-Uncapped,Others,30 L,
-Amandeep Khare,India,Batter,Domestic-Uncapped,Others,30 L,
-Vikalp Tiwari,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Ajay Mandal,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Tejasvi Dahiya,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Deepraj Gaonkar,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Darshan Misal,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Aarya Desai,India,Batter,Domestic-Uncapped,Others,30 L,
-Priyank Panchal,India,Batter,Domestic-Uncapped,Others,30 L,
-Hemang Patel,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Chintan Gaja,India,Pace,Domestic-Uncapped,Others,30 L,
-Arzan Nagwaswalla,India,Pace,Domestic-Uncapped,Others,30 L,
-Ankit Kumar,India,Batter,Domestic-Uncapped,Others,30 L,
-Nishant Sindhu,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Samant Jakhar,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Sumit Kumar,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Anuj Thakral,India,Pace,Domestic-Uncapped,Others,30 L,
-Pukhraj Mann,India,Batter,Domestic-Uncapped,Others,30 L,
-Ekant Sen,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Rohit Kumar,India,Pace,Domestic-Uncapped,Others,30 L,
-Aryaman Singh,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Kodimela Himateja,India,Batter,Domestic-Uncapped,Others,30 L,
-Abhirath Reddy,India,Batter,Domestic-Uncapped,Others,30 L,
-Qamran Iqbal,India,Batter,Domestic-Uncapped,Others,30 L,
-Auqib Nabi,India,Pace,Domestic-Uncapped,Others,30 L,
-Utkarsh Singh,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Md Kounain Quraishi,India,Batter,Domestic-Uncapped,Others,30 L,
-Robin Minz,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Sushant Mishra,India,Pace,Domestic-Uncapped,Others,30 L,
-Mohammed Azharuddeen,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Rohan Kunnummal,India,Batter,Domestic-Uncapped,Others,30 L,
-Salman Nizar,India,Batter,Domestic-Uncapped,Others,30 L,
-MD Nidheesh,India,Pace,Domestic-Uncapped,Others,30 L,
-Akshat Raghuwanshi,India,Batter,Domestic-Uncapped,Others,30 L,
-Harsh Gawli,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Sahil Parakh,India,Batter,Domestic-Uncapped,Others,30 L,
-Chinmay Sutar,India,Batter,Domestic-Uncapped,Others,30 L,
-Khiangte Vanrotlinga,India,Batter,Domestic-Uncapped,Others,30 L,
-Hardik Tamore,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Shams Mulani,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Gaurav Choudhury,India,Batter,Domestic-Uncapped,Others,30 L,
-Kartik Biswal,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Subhranshu Senapati,India,Batter,Domestic-Uncapped,Others,30 L,
-Govinda Poddar,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Rajesh Mohanty,India,Pace,Domestic-Uncapped,Others,30 L,
-Soumya Lenka,India,Batter,Domestic-Uncapped,Others,30 L,
-Vihaan Malhotra,India,Batter,Domestic-Uncapped,Others,30 L,
-Upendra Yadav,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Ravi Singh,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Jamshed Alam,India,Pace,Domestic-Uncapped,Others,30 L,
-Mukul Choudhary,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Harvansh Singh,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Chirag Jani,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Mohit Ahlawat,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Pulkit Narang,India,Spin,Domestic-Uncapped,Others,30 L,
-Diwesh Pathania,India,Pace,Domestic-Uncapped,Others,30 L,
-B Sachin,India,Batter,Domestic-Uncapped,Others,30 L,
-Amith Sathvik,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Lakshay Thareja,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Manisankar Murasingh,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Aryan Juyal,India,WK-Batter,Domestic-Uncapped,Others,30 L,
-Yuvraj Chaudhary,India,All-rounder,Domestic-Uncapped,Others,30 L,
-Kunal Chandela,India,Batter,Domestic-Uncapped,Others,30 L,
-Avneesh Sudha,India,Batter,Domestic-Uncapped,Others,30 L,
-Yash Rathod,India,Batter,Domestic-Uncapped,Others,30 L,
-Danish Malewar,India,Batter,Domestic-Uncapped,Others,30 L,
-Parth Rekhade,India,Spin,Domestic-Uncapped,Others,30 L,
-Mitchell Santner,New Zealand,All-rounder,Overseas,Marquee,2 Cr,
-Rachin Ravindra,New Zealand,All-rounder,Overseas,Marquee,2 Cr,
-Glenn Phillips,New Zealand,All-rounder,Overseas,Marquee,2 Cr,
-Lockie Ferguson,New Zealand,Pace,Overseas,Marquee,2 Cr,
-Trent Boult,New Zealand,Pace,Overseas,Semi,1 Cr,
-Finn Allen,New Zealand,Batter,Overseas,Semi,1 Cr,
-Daryl Mitchell,New Zealand,Batter,Overseas,Semi,1 Cr,
-Tim Seifert,New Zealand,WK-Batter,Overseas,Semi,1 Cr,
-Devon Conway,New Zealand,WK-Batter,Overseas,Semi,1 Cr,
-Matt Henry,New Zealand,Pace,Overseas,Semi,1 Cr,
-Jacob Duffy,New Zealand,Pace,Overseas,Semi,1 Cr,
-Michael Bracewell,New Zealand,All-rounder,Overseas,Others,75 L,
-Mark Chapman,New Zealand,Batter,Overseas,Others,75 L,
-Kyle Jamieson,New Zealand,Pace,Overseas,Others,75 L,
-Adam Milne,New Zealand,Pace,Overseas,Others,75 L,
-Ish Sodhi,New Zealand,Spin,Overseas,Others,75 L,
-Mitchell Starc,Australia,Pace,Overseas,Marquee,2 Cr,
-Travis Head,Australia,Batter,Overseas,Marquee,2 Cr,
-Mitchell Marsh,Australia,All-rounder,Overseas,Marquee,2 Cr,
-Pat Cummins,Australia,Pace,Overseas,Marquee,2 Cr,
-Josh Hazlewood,Australia,Pace,Overseas,Marquee,2 Cr,
-Cameron Green,Australia,All-rounder,Overseas,Marquee,2 Cr,
-Tim David,Australia,Batter,Overseas,Marquee,2 Cr,
-Glenn Maxwell,Australia,All-rounder,Overseas,Semi,1 Cr,
-Josh Inglis,Australia,WK-Batter,Overseas,Semi,1 Cr,
-Adam Zampa,Australia,Spin,Overseas,Semi,1 Cr,
-Marcus Stoinis,Australia,All-rounder,Overseas,Semi,1 Cr,
-Nathan Ellis,Australia,Pace,Overseas,Semi,1 Cr,
-Matthew Short,Australia,All-rounder,Overseas,Others,75 L,
-Xavier Bartlett,Australia,Pace,Overseas,Others,75 L,
-Cooper Connolly,Australia,All-rounder,Overseas,Others,75 L,
-Mitch Owen,Australia,All-rounder,Overseas,Others,75 L,
-Ben Stokes,England,All-rounder,Overseas,Marquee,2 Cr,
-Jos Buttler,England,WK-Batter,Overseas,Marquee,2 Cr,
-Phil Salt,England,WK-Batter,Overseas,Marquee,2 Cr,
-Harry Brook,England,Batter,Overseas,Marquee,2 Cr,
-Jofra Archer,England,Pace,Overseas,Marquee,2 Cr,
-Jacob Bethell,England,All-rounder,Overseas,Marquee,2 Cr,
-Moeen Ali,England,All-rounder,Overseas,Semi,1 Cr,
-Will Jacks,England,All-rounder,Overseas,Semi,1 Cr,
-Sam Curran,England,All-rounder,Overseas,Semi,1 Cr,
-Adil Rashid,England,Spin,Overseas,Semi,1 Cr,
-Tom Banton,England,Batter,Overseas,Semi,1 Cr,
-Ben Duckett,England,Batter,Overseas,Semi,1 Cr,
-Luke Wood,England,Pace,Overseas,Others,75 L,
-Jamie Overton,England,All-rounder,Overseas,Others,75 L,
-Brydon Carse,England,Pace,Overseas,Others,75 L,
-Rehan Ahmed,England,Spin,Overseas,Others,75 L,
-Jordan Cox,England,WK-Batter,Overseas,Others,75 L,
-Aiden Markram,South Africa,Batter,Overseas,Marquee,2 Cr,
-Heinrich Klaasen,South Africa,WK-Batter,Overseas,Marquee,2 Cr,
-Kagiso Rabada,South Africa,Pace,Overseas,Marquee,2 Cr,
-Marco Jansen,South Africa,All-rounder,Overseas,Marquee,2 Cr,
-Dewald Brevis,South Africa,Batter,Overseas,Marquee,2 Cr,
-Quinton de Kock,South Africa,WK-Batter,Overseas,Marquee,2 Cr,
-David Miller,South Africa,Batter,Overseas,Semi,1 Cr,
-Tristan Stubbs,South Africa,Batter,Overseas,Semi,1 Cr,
-Ryan Rickelton,South Africa,WK-Batter,Overseas,Semi,1 Cr,
-Lungi Ngidi,South Africa,Pace,Overseas,Semi,1 Cr,
-Anrich Nortje,South Africa,Pace,Overseas,Semi,1 Cr,
-Gerald Coetzee,South Africa,Pace,Overseas,Others,75 L,
-Kwena Maphaka,South Africa,Pace,Overseas,Others,75 L,
-Corbin Bosch,South Africa,All-rounder,Overseas,Others,75 L,
-Donovan Ferreira,South Africa,Batter,Overseas,Others,75 L,
-Rilee Rossouw,South Africa,Batter,Overseas,Others,75 L,
-Dwaine Pretorius,South Africa,All-rounder,Overseas,Others,75 L,
-Rashid Khan,Afghanistan,Spin,Overseas,Marquee,2 Cr,
-Rahmanullah Gurbaz,Afghanistan,WK-Batter,Overseas,Marquee,2 Cr,
-Noor Ahmad,Afghanistan,Spin,Overseas,Marquee,2 Cr,
-Azmatullah Omarzai,Afghanistan,All-rounder,Overseas,Marquee,2 Cr,
-Mohammad Nabi,Afghanistan,All-rounder,Overseas,Semi,1 Cr,
-Fazalhaq Farooqi,Afghanistan,Pace,Overseas,Semi,1 Cr,
-Ibrahim Zadran,Afghanistan,Batter,Overseas,Semi,1 Cr,
-AM Ghazanfar,Afghanistan,Spin,Overseas,Semi,1 Cr,
-Naveen-ul-Haq,Afghanistan,Pace,Overseas,Semi,1 Cr,
-Mujeeb Ur Rahman,Afghanistan,Spin,Overseas,Semi,1 Cr,
-Gulbadin Naib,Afghanistan,All-rounder,Overseas,Others,75 L,
-Karim Janat,Afghanistan,All-rounder,Overseas,Others,75 L,
-Sediqullah Atal,Afghanistan,Batter,Overseas,Others,75 L,
-Darwish Rasooli,Afghanistan,Batter,Overseas,Others,75 L,
-Fareed Ahmad,Afghanistan,Pace,Overseas,Others,75 L,
-Wanindu Hasaranga,Sri Lanka,All-rounder,Overseas,Marquee,2 Cr,
-Pathum Nissanka,Sri Lanka,Batter,Overseas,Marquee,2 Cr,
-Matheesha Pathirana,Sri Lanka,Pace,Overseas,Marquee,2 Cr,
-Kusal Mendis,Sri Lanka,WK-Batter,Overseas,Marquee,2 Cr,
-Charith Asalanka,Sri Lanka,Batter,Overseas,Semi,1 Cr,
-Maheesh Theekshana,Sri Lanka,Spin,Overseas,Semi,1 Cr,
-Kamindu Mendis,Sri Lanka,All-rounder,Overseas,Semi,1 Cr,
-Dushmantha Chameera,Sri Lanka,Pace,Overseas,Semi,1 Cr,
-Nuwan Thushara,Sri Lanka,Pace,Overseas,Semi,1 Cr,
-Kusal Perera,Sri Lanka,Batter,Overseas,Semi,1 Cr,
-Dasun Shanaka,Sri Lanka,All-rounder,Overseas,Others,75 L,
-Bhanuka Rajapaksa,Sri Lanka,Batter,Overseas,Others,75 L,
-Dunith Wellalage,Sri Lanka,All-rounder,Overseas,Others,75 L,
-Eshan Malinga,Sri Lanka,Pace,Overseas,Others,75 L,
-Kamil Mishara,Sri Lanka,Batter,Overseas,Others,75 L,
-Sunil Narine,West Indies,All-rounder,Overseas,Marquee,2 Cr,
-Nicholas Pooran,West Indies,WK-Batter,Overseas,Marquee,2 Cr,
-Andre Russell,West Indies,All-rounder,Overseas,Marquee,2 Cr,
-Shimron Hetmyer,West Indies,Batter,Overseas,Marquee,2 Cr,
-Shai Hope,West Indies,WK-Batter,Overseas,Marquee,2 Cr,
-Rovman Powell,West Indies,Batter,Overseas,Semi,1 Cr,
-Sherfane Rutherford,West Indies,Batter,Overseas,Semi,1 Cr,
-Gudakesh Motie,West Indies,Spin,Overseas,Semi,1 Cr,
-Akeal Hosein,West Indies,Spin,Overseas,Semi,1 Cr,
-Alzarri Joseph,West Indies,Pace,Overseas,Semi,1 Cr,
-Romario Shepherd,West Indies,All-rounder,Overseas,Semi,1 Cr,
-Brandon King,West Indies,Batter,Overseas,Others,75 L,
-Jason Holder,West Indies,All-rounder,Overseas,Others,75 L,
-Shamar Joseph,West Indies,Pace,Overseas,Others,75 L,
-Roston Chase,West Indies,All-rounder,Overseas,Others,75 L,
-Evin Lewis,West Indies,Batter,Overseas,Others,75 L,
-Mustafizur Rahman,Bangladesh,Pace,Overseas,Semi,1 Cr,
-Sikandar Raza,Zimbabwe,All-rounder,Overseas,Semi,1 Cr,
-Litton Das,Bangladesh,WK-Batter,Overseas,Semi,1 Cr,
-Rishad Hossain,Bangladesh,Spin,Overseas,Semi,1 Cr,
-Taskin Ahmed,Bangladesh,Pace,Overseas,Others,75 L,
-Towhid Hridoy,Bangladesh,Batter,Overseas,Others,75 L,
-Tanzid Hasan,Bangladesh,Batter,Overseas,Others,75 L,
-Blessing Muzarabani,Zimbabwe,Pace,Overseas,Others,75 L,
-Brian Bennett,Zimbabwe,Batter,Overseas,Others,75 L,
-Ryan Burl,Zimbabwe,All-rounder,Overseas,Others,75 L,
-Paul Stirling,Ireland,Batter,Overseas,Others,75 L,
-Josh Little,Ireland,Pace,Overseas,Others,75 L,
-Harry Tector,Ireland,Batter,Overseas,Others,75 L,
-Bas de Leede,Netherlands,All-rounder,Overseas,Others,75 L,
-Logan van Beek,Netherlands,Pace,Overseas,Others,75 L,
-Brandon McMullen,Scotland,All-rounder,Overseas,Others,75 L,
-Saurabh Netravalkar,USA,Pace,Overseas,Others,75 L,
-Dipendra Singh Airee,Nepal,All-rounder,Overseas,Others,75 L,
-Muhammad Waseem,UAE,Batter,Overseas,Others,75 L,
-JJ Smit,Namibia,All-rounder,Overseas,Others,75 L,
+name,country,role,category,tier,basePrice,previousTeam,state
+Virat Kohli,India,Batter,Indian Capped,Marquee,2 Cr,,Delhi
+Rohit Sharma,India,Batter,Indian Capped,Marquee,2 Cr,,Mumbai
+KL Rahul,India,WK-Batter,Indian Capped,Marquee,2 Cr,,Karnataka
+Ravindra Jadeja,India,All-rounder,Indian Capped,Marquee,2 Cr,,Saurashtra
+Harshal Patel,India,Pace,Indian Capped,Marquee,2 Cr,,Haryana
+Suryakumar Yadav,India,Batter,Indian Capped,Marquee,2 Cr,,Mumbai
+Shreyas Iyer,India,Batter,Indian Capped,Marquee,2 Cr,,Mumbai
+Abhishek Sharma,India,All-rounder,Indian Capped,Marquee,2 Cr,,Punjab
+Jasprit Bumrah,India,Pace,Indian Capped,Marquee,2 Cr,,Gujarat
+Hardik Pandya,India,All-rounder,Indian Capped,Marquee,2 Cr,,Baroda
+Shubman Gill,India,Batter,Indian Capped,Marquee,2 Cr,,Punjab
+Sanju Samson,India,WK-Batter,Indian Capped,Marquee,2 Cr,,Kerala
+Tilak Varma,India,Batter,Indian Capped,Marquee,2 Cr,,Hyderabad
+Axar Patel,India,All-rounder,Indian Capped,Marquee,2 Cr,,Gujarat
+Arshdeep Singh,India,Pace,Indian Capped,Marquee,2 Cr,,Punjab
+Varun Chakaravarthy,India,Spin,Indian Capped,Marquee,2 Cr,,Tamil Nadu
+Ishan Kishan,India,WK-Batter,Indian Capped,Others,1 Cr,,Jharkhand
+Rinku Singh,India,Batter,Indian Capped,Others,1 Cr,,Uttar Pradesh
+Shivam Dube,India,All-rounder,Indian Capped,Others,1 Cr,,Mumbai
+Kuldeep Yadav,India,Spin,Indian Capped,Others,1 Cr,,Uttar Pradesh
+Yashasvi Jaiswal,India,Batter,Indian Capped,Others,1 Cr,,Mumbai
+Rishabh Pant,India,WK-Batter,Indian Capped,Others,1 Cr,,Delhi
+Washington Sundar,India,All-rounder,Indian Capped,Others,1 Cr,,Tamil Nadu
+Vaibhav Sooryavanshi,India,Batter,Indian Capped,Others,1 Cr,,Bihar
+Nitish Kumar Reddy,India,All-rounder,Indian Capped,Others,1 Cr,,Andhra
+Ravi Bishnoi,India,Spin,Indian Capped,Others,1 Cr,,Gujarat
+Harshit Rana,India,Pace,Indian Capped,Others,1 Cr,,Delhi
+Jitesh Sharma,India,WK-Batter,Indian Capped,Others,1 Cr,,Vidarbha
+Prince Yadav,India,Pace,Indian Capped,Others,1 Cr,,Delhi
+Mayank Yadav,India,Pace,Indian Capped,Others,1 Cr,,Delhi
+Bhuvneshwar Kumar,India,Pace,Indian Capped,Others,1 Cr,,Uttar Pradesh
+Ruturaj Gaikwad,India,Batter,Indian Capped,Others,1 Cr,,Maharashtra
+Riyan Parag,India,All-rounder,Indian Capped,Others,1 Cr,,Assam
+Mohammed Siraj,India,Pace,Indian Capped,Others,1 Cr,,Hyderabad
+Avesh Khan,India,Pace,Indian Capped,Others,1 Cr,,Madhya Pradesh
+Mohammed Shami,India,Pace,Indian Capped,Others,1 Cr,,Bengal
+Yuzvendra Chahal,India,Spin,Indian Capped,Others,1 Cr,,Haryana
+Prithvi Shaw,India,Batter,Indian Capped,Others,1 Cr,,Mumbai
+Nitish Rana,India,Batter,Indian Capped,Others,1 Cr,,Delhi
+Rajat Patidar,India,Batter,Indian Capped,Others,1 Cr,,Madhya Pradesh
+Venkatesh Iyer,India,All-rounder,Indian Capped,Others,1 Cr,,Madhya Pradesh
+Krunal Pandya,India,All-rounder,Indian Capped,Others,1 Cr,,Baroda
+Deepak Chahar,India,Pace,Indian Capped,Others,1 Cr,,Rajasthan
+Shardul Thakur,India,All-rounder,Indian Capped,Others,1 Cr,,Mumbai
+Sai Sudharsan,India,Batter,Indian Capped,Others,1 Cr,,Tamil Nadu
+Kartik Sharma,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Rajasthan
+Ashutosh Sharma,India,Batter,Domestic-IPL,Others,1 Cr,,Railways
+Ashok Sharma,India,Pace,Domestic-IPL,Others,1 Cr,,Rajasthan
+Jayant Yadav,India,All-rounder,Domestic-IPL,Others,1 Cr,,Haryana
+Manav Suthar,India,Spin,Domestic-IPL,Others,1 Cr,,Rajasthan
+Akash Singh,India,Pace,Domestic-IPL,Others,1 Cr,,Baroda
+Digvesh Rathi,India,Spin,Domestic-IPL,Others,1 Cr,,Delhi
+Raghu Sharma,India,Spin,Domestic-IPL,Others,1 Cr,,Punjab
+Raj Angad Bawa,India,All-rounder,Domestic-IPL,Others,1 Cr,,Chandigarh
+Suryansh Shedge,India,All-rounder,Domestic-IPL,Others,1 Cr,,Mumbai
+Yash Thakur,India,Pace,Domestic-IPL,Others,1 Cr,,Vidarbha
+Brijesh Sharma,India,Pace,Domestic-IPL,Others,1 Cr,,Rajasthan
+Shubham Dubey,India,Batter,Domestic-IPL,Others,1 Cr,,Vidarbha
+Aniket Verma,India,Batter,Domestic-IPL,Others,1 Cr,,Madhya Pradesh
+Praful Hinge,India,Pace,Domestic-IPL,Others,1 Cr,,Vidarbha
+Sakib Hussain,India,Pace,Domestic-IPL,Others,1 Cr,,Bihar
+Salil Arora,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Punjab
+KS Bharat,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Andhra
+Shaik Rasheed,India,Batter,Domestic-IPL,Others,1 Cr,,Andhra
+Ricky Bhui,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Andhra
+Satyanarayana Raju,India,Pace,Domestic-IPL,Others,1 Cr,,Andhra
+Prithvi Raj Yarra,India,Pace,Domestic-IPL,Others,1 Cr,,Andhra
+Abishek Porel,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Bengal
+Shahbaz Ahmed,India,All-rounder,Domestic-IPL,Others,1 Cr,,Bengal
+Akash Deep,India,Pace,Domestic-IPL,Others,1 Cr,,Bengal
+Mukesh Kumar,India,Pace,Domestic-IPL,Others,1 Cr,,Bengal
+Shashank Singh,India,All-rounder,Domestic-IPL,Others,1 Cr,,Chhattisgarh
+Yash Dhull,India,Batter,Domestic-IPL,Others,1 Cr,,Delhi
+Priyansh Arya,India,Batter,Domestic-IPL,Others,1 Cr,,Delhi
+Ayush Badoni,India,All-rounder,Domestic-IPL,Others,1 Cr,,Delhi
+Anuj Rawat,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Delhi
+Himmat Singh,India,Batter,Domestic-IPL,Others,1 Cr,,Delhi
+Suyash Sharma,India,Spin,Domestic-IPL,Others,1 Cr,,Delhi
+Navdeep Saini,India,Pace,Domestic-IPL,Others,1 Cr,,Delhi
+Ishant Sharma,India,Pace,Domestic-IPL,Others,1 Cr,,Delhi
+Suyash Prabhudessai,India,Batter,Domestic-IPL,Others,1 Cr,,Goa
+Lalit Yadav,India,All-rounder,Domestic-IPL,Others,1 Cr,,Goa
+Arjun Tendulkar,India,All-rounder,Domestic-IPL,Others,1 Cr,,Goa
+Urvil Patel,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Gujarat
+Rahul Tewatia,India,All-rounder,Domestic-IPL,Others,1 Cr,,Haryana
+Anshul Kamboj,India,Pace,Domestic-IPL,Others,1 Cr,,Haryana
+Mohit Sharma,India,Pace,Domestic-IPL,Others,1 Cr,,Haryana
+Rishi Dhawan,India,All-rounder,Domestic-IPL,Others,1 Cr,,Himachal Pradesh
+Vaibhav Arora,India,Pace,Domestic-IPL,Others,1 Cr,,Himachal Pradesh
+Tanmay Agarwal,India,Batter,Domestic-IPL,Others,1 Cr,,Hyderabad
+Rahul Buddhi,India,Batter,Domestic-IPL,Others,1 Cr,,Hyderabad
+Chama Milind,India,Pace,Domestic-IPL,Others,1 Cr,,Hyderabad
+Abdul Samad,India,Batter,Domestic-IPL,Others,1 Cr,,Jammu & Kashmir
+Umran Malik,India,Pace,Domestic-IPL,Others,1 Cr,,Jammu & Kashmir
+Yudhvir Singh,India,Pace,Domestic-IPL,Others,1 Cr,,Jammu & Kashmir
+Rasikh Salam Dar,India,Pace,Domestic-IPL,Others,1 Cr,,Jammu & Kashmir
+Kumar Kushagra,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Jharkhand
+Virat Singh,India,Batter,Domestic-IPL,Others,1 Cr,,Jharkhand
+Anukul Roy,India,All-rounder,Domestic-IPL,Others,1 Cr,,Jharkhand
+Devdutt Padikkal,India,Batter,Domestic-IPL,Others,1 Cr,,Karnataka
+Karun Nair,India,Batter,Domestic-IPL,Others,1 Cr,,Karnataka
+Mayank Agarwal,India,Batter,Domestic-IPL,Others,1 Cr,,Karnataka
+Manish Pandey,India,Batter,Domestic-IPL,Others,1 Cr,,Karnataka
+Abhinav Manohar,India,Batter,Domestic-IPL,Others,1 Cr,,Karnataka
+Shreyas Gopal,India,Spin,Domestic-IPL,Others,1 Cr,,Karnataka
+Manoj Bhandage,India,All-rounder,Domestic-IPL,Others,1 Cr,,Karnataka
+Vijaykumar Vyshak,India,Pace,Domestic-IPL,Others,1 Cr,,Karnataka
+Prasidh Krishna,India,Pace,Domestic-IPL,Others,1 Cr,,Karnataka
+Sachin Baby,India,Batter,Domestic-IPL,Others,1 Cr,,Kerala
+Vishnu Vinod,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Kerala
+Basil Thampi,India,Pace,Domestic-IPL,Others,1 Cr,,Kerala
+Vignesh Puthur,India,Spin,Domestic-IPL,Others,1 Cr,,Kerala
+Harpreet Bhatia,India,Batter,Domestic-IPL,Others,1 Cr,,Madhya Pradesh
+Kumar Kartikeya,India,Spin,Domestic-IPL,Others,1 Cr,,Madhya Pradesh
+Kuldeep Sen,India,Pace,Domestic-IPL,Others,1 Cr,,Madhya Pradesh
+Rahul Tripathi,India,Batter,Domestic-IPL,Others,1 Cr,,Maharashtra
+Arshin Kulkarni,India,All-rounder,Domestic-IPL,Others,1 Cr,,Maharashtra
+Rajvardhan Hangargekar,India,Pace,Domestic-IPL,Others,1 Cr,,Maharashtra
+Mukesh Choudhary,India,Pace,Domestic-IPL,Others,1 Cr,,Maharashtra
+Ajinkya Rahane,India,Batter,Domestic-IPL,Others,1 Cr,,Mumbai
+Angkrish Raghuvanshi,India,Batter,Domestic-IPL,Others,1 Cr,,Mumbai
+Ayush Mhatre,India,Batter,Domestic-IPL,Others,1 Cr,,Mumbai
+Sarfaraz Khan,India,Batter,Domestic-IPL,Others,1 Cr,,Mumbai
+Musheer Khan,India,All-rounder,Domestic-IPL,Others,1 Cr,,Mumbai
+Tanush Kotian,India,All-rounder,Domestic-IPL,Others,1 Cr,,Mumbai
+Tushar Deshpande,India,Pace,Domestic-IPL,Others,1 Cr,,Mumbai
+Prabhsimran Singh,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Punjab
+Naman Dhir,India,All-rounder,Domestic-IPL,Others,1 Cr,,Punjab
+Nehal Wadhera,India,Batter,Domestic-IPL,Others,1 Cr,,Punjab
+Anmolpreet Singh,India,Batter,Domestic-IPL,Others,1 Cr,,Punjab
+Ramandeep Singh,India,All-rounder,Domestic-IPL,Others,1 Cr,,Punjab
+Harpreet Brar,India,All-rounder,Domestic-IPL,Others,1 Cr,,Punjab
+Ashwani Kumar,India,Pace,Domestic-IPL,Others,1 Cr,,Punjab
+Gurnoor Brar,India,Pace,Domestic-IPL,Others,1 Cr,,Punjab
+Sandeep Sharma,India,Pace,Domestic-IPL,Others,1 Cr,,Punjab
+Mayank Markande,India,Spin,Domestic-IPL,Others,1 Cr,,Punjab
+Siddharth Kaul,India,Pace,Domestic-IPL,Others,1 Cr,,Punjab
+Karn Sharma,India,Spin,Domestic-IPL,Others,1 Cr,,Railways
+Kunal Singh Rathore,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Rajasthan
+Deepak Hooda,India,All-rounder,Domestic-IPL,Others,1 Cr,,Rajasthan
+Mahipal Lomror,India,All-rounder,Domestic-IPL,Others,1 Cr,,Rajasthan
+Abhijeet Tomar,India,Batter,Domestic-IPL,Others,1 Cr,,Rajasthan
+Rahul Chahar,India,Spin,Domestic-IPL,Others,1 Cr,,Rajasthan
+Khaleel Ahmed,India,Pace,Domestic-IPL,Others,1 Cr,,Rajasthan
+Kamlesh Nagarkoti,India,Pace,Domestic-IPL,Others,1 Cr,,Rajasthan
+Sheldon Jackson,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Saurashtra
+Prerak Mankad,India,All-rounder,Domestic-IPL,Others,1 Cr,,Saurashtra
+Jaydev Unadkat,India,Pace,Domestic-IPL,Others,1 Cr,,Saurashtra
+Chetan Sakariya,India,Pace,Domestic-IPL,Others,1 Cr,,Saurashtra
+Narayan Jagadeesan,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+Shahrukh Khan,India,All-rounder,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+Andre Siddarth,India,Batter,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+R Sai Kishore,India,Spin,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+M Siddharth,India,Spin,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+T Natarajan,India,Pace,Domestic-IPL,Others,1 Cr,,Tamil Nadu
+Vijay Shankar,India,All-rounder,Domestic-IPL,Others,1 Cr,,Tripura
+Dhruv Jurel,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Priyam Garg,India,Batter,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Sameer Rizvi,India,Batter,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Prashant Veer,India,All-rounder,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Vipraj Nigam,India,Spin,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Yash Dayal,India,Pace,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Kartik Tyagi,India,Pace,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Mohsin Khan,India,Pace,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Shivam Mavi,India,Pace,Domestic-IPL,Others,1 Cr,,Uttar Pradesh
+Aditya Tare,India,WK-Batter,Domestic-IPL,Others,1 Cr,,Uttarakhand
+Akash Madhwal,India,Pace,Domestic-IPL,Others,1 Cr,,Uttarakhand
+Atharva Taide,India,Batter,Domestic-IPL,Others,1 Cr,,Vidarbha
+Dhruv Shorey,India,Batter,Domestic-IPL,Others,1 Cr,,Vidarbha
+Harsh Dubey,India,All-rounder,Domestic-IPL,Others,1 Cr,,Vidarbha
+Umesh Yadav,India,Pace,Domestic-IPL,Others,1 Cr,,Vidarbha
+Sibsankar Roy,India,All-rounder,Domestic-Uncapped,Others,30 L,,Assam
+Saahil Jain,India,Batter,Domestic-Uncapped,Others,30 L,,Assam
+Mukhtar Hussain,India,Pace,Domestic-Uncapped,Others,30 L,,Assam
+Avinov Choudhury,India,Spin,Domestic-Uncapped,Others,30 L,,Assam
+Shashwat Rawat,India,Batter,Domestic-Uncapped,Others,30 L,,Baroda
+Vishnu Solanki,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Baroda
+Atit Sheth,India,All-rounder,Domestic-Uncapped,Others,30 L,,Baroda
+Abhimanyu Singh Rajput,India,All-rounder,Domestic-Uncapped,Others,30 L,,Baroda
+Abhimanyu Easwaran,India,Batter,Domestic-Uncapped,Others,30 L,,Bengal
+Sayan Ghosh,India,Pace,Domestic-Uncapped,Others,30 L,,Bengal
+Sakibul Gani,India,All-rounder,Domestic-Uncapped,Others,30 L,,Bihar
+Bipin Saurabh,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Bihar
+Shivam Bhambri,India,Batter,Domestic-Uncapped,Others,30 L,,Chandigarh
+Arslan Khan,India,Batter,Domestic-Uncapped,Others,30 L,,Chandigarh
+Bhagmender Lather,India,All-rounder,Domestic-Uncapped,Others,30 L,,Chandigarh
+Hardik Chowdhary,India,Pace,Domestic-Uncapped,Others,30 L,,Chandigarh
+Amandeep Khare,India,Batter,Domestic-Uncapped,Others,30 L,,Chhattisgarh
+Vikalp Tiwari,India,All-rounder,Domestic-Uncapped,Others,30 L,,Chhattisgarh
+Ajay Mandal,India,All-rounder,Domestic-Uncapped,Others,30 L,,Chhattisgarh
+Tejasvi Dahiya,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Delhi
+Deepraj Gaonkar,India,All-rounder,Domestic-Uncapped,Others,30 L,,Goa
+Darshan Misal,India,All-rounder,Domestic-Uncapped,Others,30 L,,Goa
+Aarya Desai,India,Batter,Domestic-Uncapped,Others,30 L,,Gujarat
+Priyank Panchal,India,Batter,Domestic-Uncapped,Others,30 L,,Gujarat
+Hemang Patel,India,All-rounder,Domestic-Uncapped,Others,30 L,,Gujarat
+Chintan Gaja,India,Pace,Domestic-Uncapped,Others,30 L,,Gujarat
+Arzan Nagwaswalla,India,Pace,Domestic-Uncapped,Others,30 L,,Gujarat
+Ankit Kumar,India,Batter,Domestic-Uncapped,Others,30 L,,Haryana
+Nishant Sindhu,India,All-rounder,Domestic-Uncapped,Others,30 L,,Haryana
+Samant Jakhar,India,All-rounder,Domestic-Uncapped,Others,30 L,,Haryana
+Sumit Kumar,India,All-rounder,Domestic-Uncapped,Others,30 L,,Haryana
+Anuj Thakral,India,Pace,Domestic-Uncapped,Others,30 L,,Haryana
+Pukhraj Mann,India,Batter,Domestic-Uncapped,Others,30 L,,Himachal Pradesh
+Ekant Sen,India,All-rounder,Domestic-Uncapped,Others,30 L,,Himachal Pradesh
+Rohit Kumar,India,Pace,Domestic-Uncapped,Others,30 L,,Himachal Pradesh
+Aryaman Singh,India,All-rounder,Domestic-Uncapped,Others,30 L,,Himachal Pradesh
+Kodimela Himateja,India,Batter,Domestic-Uncapped,Others,30 L,,Hyderabad
+Abhirath Reddy,India,Batter,Domestic-Uncapped,Others,30 L,,Hyderabad
+Qamran Iqbal,India,Batter,Domestic-Uncapped,Others,30 L,,Jammu & Kashmir
+Auqib Nabi,India,Pace,Domestic-Uncapped,Others,30 L,,Jammu & Kashmir
+Utkarsh Singh,India,All-rounder,Domestic-Uncapped,Others,30 L,,Jharkhand
+Md Kounain Quraishi,India,Batter,Domestic-Uncapped,Others,30 L,,Jharkhand
+Robin Minz,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Jharkhand
+Sushant Mishra,India,Pace,Domestic-Uncapped,Others,30 L,,Jharkhand
+Mohammed Azharuddeen,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Kerala
+Rohan Kunnummal,India,Batter,Domestic-Uncapped,Others,30 L,,Kerala
+Salman Nizar,India,Batter,Domestic-Uncapped,Others,30 L,,Kerala
+MD Nidheesh,India,Pace,Domestic-Uncapped,Others,30 L,,Kerala
+Akshat Raghuwanshi,India,Batter,Domestic-Uncapped,Others,30 L,,Madhya Pradesh
+Harsh Gawli,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Madhya Pradesh
+Sahil Parakh,India,Batter,Domestic-Uncapped,Others,30 L,,Maharashtra
+Chinmay Sutar,India,Batter,Domestic-Uncapped,Others,30 L,,Mizoram
+Khiangte Vanrotlinga,India,Batter,Domestic-Uncapped,Others,30 L,,Mizoram
+Hardik Tamore,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Mumbai
+Shams Mulani,India,All-rounder,Domestic-Uncapped,Others,30 L,,Mumbai
+Gaurav Choudhury,India,Batter,Domestic-Uncapped,Others,30 L,,Odisha
+Kartik Biswal,India,All-rounder,Domestic-Uncapped,Others,30 L,,Odisha
+Subhranshu Senapati,India,Batter,Domestic-Uncapped,Others,30 L,,Odisha
+Govinda Poddar,India,All-rounder,Domestic-Uncapped,Others,30 L,,Odisha
+Rajesh Mohanty,India,Pace,Domestic-Uncapped,Others,30 L,,Odisha
+Soumya Lenka,India,Batter,Domestic-Uncapped,Others,30 L,,Odisha
+Vihaan Malhotra,India,Batter,Domestic-Uncapped,Others,30 L,,Punjab
+Upendra Yadav,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Railways
+Ravi Singh,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Railways
+Jamshed Alam,India,Pace,Domestic-Uncapped,Others,30 L,,Railways
+Mukul Choudhary,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Rajasthan
+Harvansh Singh,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Saurashtra
+Chirag Jani,India,All-rounder,Domestic-Uncapped,Others,30 L,,Saurashtra
+Mohit Ahlawat,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Services
+Pulkit Narang,India,Spin,Domestic-Uncapped,Others,30 L,,Services
+Diwesh Pathania,India,Pace,Domestic-Uncapped,Others,30 L,,Services
+B Sachin,India,Batter,Domestic-Uncapped,Others,30 L,,Tamil Nadu
+Amith Sathvik,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Tamil Nadu
+Lakshay Thareja,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Tripura
+Manisankar Murasingh,India,All-rounder,Domestic-Uncapped,Others,30 L,,Tripura
+Aryan Juyal,India,WK-Batter,Domestic-Uncapped,Others,30 L,,Uttar Pradesh
+Yuvraj Chaudhary,India,All-rounder,Domestic-Uncapped,Others,30 L,,Uttarakhand
+Kunal Chandela,India,Batter,Domestic-Uncapped,Others,30 L,,Uttarakhand
+Avneesh Sudha,India,Batter,Domestic-Uncapped,Others,30 L,,Uttarakhand
+Yash Rathod,India,Batter,Domestic-Uncapped,Others,30 L,,Vidarbha
+Danish Malewar,India,Batter,Domestic-Uncapped,Others,30 L,,Vidarbha
+Parth Rekhade,India,Spin,Domestic-Uncapped,Others,30 L,,Vidarbha
+Mitchell Santner,New Zealand,All-rounder,Overseas,Marquee,2 Cr,,
+Rachin Ravindra,New Zealand,All-rounder,Overseas,Marquee,2 Cr,,
+Glenn Phillips,New Zealand,All-rounder,Overseas,Marquee,2 Cr,,
+Lockie Ferguson,New Zealand,Pace,Overseas,Marquee,2 Cr,,
+Trent Boult,New Zealand,Pace,Overseas,Semi,1 Cr,,
+Finn Allen,New Zealand,Batter,Overseas,Semi,1 Cr,,
+Daryl Mitchell,New Zealand,Batter,Overseas,Semi,1 Cr,,
+Tim Seifert,New Zealand,WK-Batter,Overseas,Semi,1 Cr,,
+Devon Conway,New Zealand,WK-Batter,Overseas,Semi,1 Cr,,
+Matt Henry,New Zealand,Pace,Overseas,Semi,1 Cr,,
+Jacob Duffy,New Zealand,Pace,Overseas,Semi,1 Cr,,
+Michael Bracewell,New Zealand,All-rounder,Overseas,Others,75 L,,
+Mark Chapman,New Zealand,Batter,Overseas,Others,75 L,,
+Kyle Jamieson,New Zealand,Pace,Overseas,Others,75 L,,
+Adam Milne,New Zealand,Pace,Overseas,Others,75 L,,
+Ish Sodhi,New Zealand,Spin,Overseas,Others,75 L,,
+Mitchell Starc,Australia,Pace,Overseas,Marquee,2 Cr,,
+Travis Head,Australia,Batter,Overseas,Marquee,2 Cr,,
+Mitchell Marsh,Australia,All-rounder,Overseas,Marquee,2 Cr,,
+Pat Cummins,Australia,Pace,Overseas,Marquee,2 Cr,,
+Josh Hazlewood,Australia,Pace,Overseas,Marquee,2 Cr,,
+Cameron Green,Australia,All-rounder,Overseas,Marquee,2 Cr,,
+Tim David,Australia,Batter,Overseas,Marquee,2 Cr,,
+Glenn Maxwell,Australia,All-rounder,Overseas,Semi,1 Cr,,
+Josh Inglis,Australia,WK-Batter,Overseas,Semi,1 Cr,,
+Adam Zampa,Australia,Spin,Overseas,Semi,1 Cr,,
+Marcus Stoinis,Australia,All-rounder,Overseas,Semi,1 Cr,,
+Nathan Ellis,Australia,Pace,Overseas,Semi,1 Cr,,
+Matthew Short,Australia,All-rounder,Overseas,Others,75 L,,
+Xavier Bartlett,Australia,Pace,Overseas,Others,75 L,,
+Cooper Connolly,Australia,All-rounder,Overseas,Others,75 L,,
+Mitch Owen,Australia,All-rounder,Overseas,Others,75 L,,
+Ben Stokes,England,All-rounder,Overseas,Marquee,2 Cr,,
+Jos Buttler,England,WK-Batter,Overseas,Marquee,2 Cr,,
+Phil Salt,England,WK-Batter,Overseas,Marquee,2 Cr,,
+Harry Brook,England,Batter,Overseas,Marquee,2 Cr,,
+Jofra Archer,England,Pace,Overseas,Marquee,2 Cr,,
+Jacob Bethell,England,All-rounder,Overseas,Marquee,2 Cr,,
+Moeen Ali,England,All-rounder,Overseas,Semi,1 Cr,,
+Will Jacks,England,All-rounder,Overseas,Semi,1 Cr,,
+Sam Curran,England,All-rounder,Overseas,Semi,1 Cr,,
+Adil Rashid,England,Spin,Overseas,Semi,1 Cr,,
+Tom Banton,England,Batter,Overseas,Semi,1 Cr,,
+Ben Duckett,England,Batter,Overseas,Semi,1 Cr,,
+Luke Wood,England,Pace,Overseas,Others,75 L,,
+Jamie Overton,England,All-rounder,Overseas,Others,75 L,,
+Brydon Carse,England,Pace,Overseas,Others,75 L,,
+Rehan Ahmed,England,Spin,Overseas,Others,75 L,,
+Jordan Cox,England,WK-Batter,Overseas,Others,75 L,,
+Aiden Markram,South Africa,Batter,Overseas,Marquee,2 Cr,,
+Heinrich Klaasen,South Africa,WK-Batter,Overseas,Marquee,2 Cr,,
+Kagiso Rabada,South Africa,Pace,Overseas,Marquee,2 Cr,,
+Marco Jansen,South Africa,All-rounder,Overseas,Marquee,2 Cr,,
+Dewald Brevis,South Africa,Batter,Overseas,Marquee,2 Cr,,
+Quinton de Kock,South Africa,WK-Batter,Overseas,Marquee,2 Cr,,
+David Miller,South Africa,Batter,Overseas,Semi,1 Cr,,
+Tristan Stubbs,South Africa,Batter,Overseas,Semi,1 Cr,,
+Ryan Rickelton,South Africa,WK-Batter,Overseas,Semi,1 Cr,,
+Lungi Ngidi,South Africa,Pace,Overseas,Semi,1 Cr,,
+Anrich Nortje,South Africa,Pace,Overseas,Semi,1 Cr,,
+Gerald Coetzee,South Africa,Pace,Overseas,Others,75 L,,
+Kwena Maphaka,South Africa,Pace,Overseas,Others,75 L,,
+Corbin Bosch,South Africa,All-rounder,Overseas,Others,75 L,,
+Donovan Ferreira,South Africa,Batter,Overseas,Others,75 L,,
+Rilee Rossouw,South Africa,Batter,Overseas,Others,75 L,,
+Dwaine Pretorius,South Africa,All-rounder,Overseas,Others,75 L,,
+Rashid Khan,Afghanistan,Spin,Overseas,Marquee,2 Cr,,
+Rahmanullah Gurbaz,Afghanistan,WK-Batter,Overseas,Marquee,2 Cr,,
+Noor Ahmad,Afghanistan,Spin,Overseas,Marquee,2 Cr,,
+Azmatullah Omarzai,Afghanistan,All-rounder,Overseas,Marquee,2 Cr,,
+Mohammad Nabi,Afghanistan,All-rounder,Overseas,Semi,1 Cr,,
+Fazalhaq Farooqi,Afghanistan,Pace,Overseas,Semi,1 Cr,,
+Ibrahim Zadran,Afghanistan,Batter,Overseas,Semi,1 Cr,,
+AM Ghazanfar,Afghanistan,Spin,Overseas,Semi,1 Cr,,
+Naveen-ul-Haq,Afghanistan,Pace,Overseas,Semi,1 Cr,,
+Mujeeb Ur Rahman,Afghanistan,Spin,Overseas,Semi,1 Cr,,
+Gulbadin Naib,Afghanistan,All-rounder,Overseas,Others,75 L,,
+Karim Janat,Afghanistan,All-rounder,Overseas,Others,75 L,,
+Sediqullah Atal,Afghanistan,Batter,Overseas,Others,75 L,,
+Darwish Rasooli,Afghanistan,Batter,Overseas,Others,75 L,,
+Fareed Ahmad,Afghanistan,Pace,Overseas,Others,75 L,,
+Wanindu Hasaranga,Sri Lanka,All-rounder,Overseas,Marquee,2 Cr,,
+Pathum Nissanka,Sri Lanka,Batter,Overseas,Marquee,2 Cr,,
+Matheesha Pathirana,Sri Lanka,Pace,Overseas,Marquee,2 Cr,,
+Kusal Mendis,Sri Lanka,WK-Batter,Overseas,Marquee,2 Cr,,
+Charith Asalanka,Sri Lanka,Batter,Overseas,Semi,1 Cr,,
+Maheesh Theekshana,Sri Lanka,Spin,Overseas,Semi,1 Cr,,
+Kamindu Mendis,Sri Lanka,All-rounder,Overseas,Semi,1 Cr,,
+Dushmantha Chameera,Sri Lanka,Pace,Overseas,Semi,1 Cr,,
+Nuwan Thushara,Sri Lanka,Pace,Overseas,Semi,1 Cr,,
+Kusal Perera,Sri Lanka,Batter,Overseas,Semi,1 Cr,,
+Dasun Shanaka,Sri Lanka,All-rounder,Overseas,Others,75 L,,
+Bhanuka Rajapaksa,Sri Lanka,Batter,Overseas,Others,75 L,,
+Dunith Wellalage,Sri Lanka,All-rounder,Overseas,Others,75 L,,
+Eshan Malinga,Sri Lanka,Pace,Overseas,Others,75 L,,
+Kamil Mishara,Sri Lanka,Batter,Overseas,Others,75 L,,
+Sunil Narine,West Indies,All-rounder,Overseas,Marquee,2 Cr,,
+Nicholas Pooran,West Indies,WK-Batter,Overseas,Marquee,2 Cr,,
+Andre Russell,West Indies,All-rounder,Overseas,Marquee,2 Cr,,
+Shimron Hetmyer,West Indies,Batter,Overseas,Marquee,2 Cr,,
+Shai Hope,West Indies,WK-Batter,Overseas,Marquee,2 Cr,,
+Rovman Powell,West Indies,Batter,Overseas,Semi,1 Cr,,
+Sherfane Rutherford,West Indies,Batter,Overseas,Semi,1 Cr,,
+Gudakesh Motie,West Indies,Spin,Overseas,Semi,1 Cr,,
+Akeal Hosein,West Indies,Spin,Overseas,Semi,1 Cr,,
+Alzarri Joseph,West Indies,Pace,Overseas,Semi,1 Cr,,
+Romario Shepherd,West Indies,All-rounder,Overseas,Semi,1 Cr,,
+Brandon King,West Indies,Batter,Overseas,Others,75 L,,
+Jason Holder,West Indies,All-rounder,Overseas,Others,75 L,,
+Shamar Joseph,West Indies,Pace,Overseas,Others,75 L,,
+Roston Chase,West Indies,All-rounder,Overseas,Others,75 L,,
+Evin Lewis,West Indies,Batter,Overseas,Others,75 L,,
+Mustafizur Rahman,Bangladesh,Pace,Overseas,Semi,1 Cr,,
+Sikandar Raza,Zimbabwe,All-rounder,Overseas,Semi,1 Cr,,
+Litton Das,Bangladesh,WK-Batter,Overseas,Semi,1 Cr,,
+Rishad Hossain,Bangladesh,Spin,Overseas,Semi,1 Cr,,
+Taskin Ahmed,Bangladesh,Pace,Overseas,Others,75 L,,
+Towhid Hridoy,Bangladesh,Batter,Overseas,Others,75 L,,
+Tanzid Hasan,Bangladesh,Batter,Overseas,Others,75 L,,
+Blessing Muzarabani,Zimbabwe,Pace,Overseas,Others,75 L,,
+Brian Bennett,Zimbabwe,Batter,Overseas,Others,75 L,,
+Ryan Burl,Zimbabwe,All-rounder,Overseas,Others,75 L,,
+Paul Stirling,Ireland,Batter,Overseas,Others,75 L,,
+Josh Little,Ireland,Pace,Overseas,Others,75 L,,
+Harry Tector,Ireland,Batter,Overseas,Others,75 L,,
+Bas de Leede,Netherlands,All-rounder,Overseas,Others,75 L,,
+Logan van Beek,Netherlands,Pace,Overseas,Others,75 L,,
+Brandon McMullen,Scotland,All-rounder,Overseas,Others,75 L,,
+Saurabh Netravalkar,USA,Pace,Overseas,Others,75 L,,
+Dipendra Singh Airee,Nepal,All-rounder,Overseas,Others,75 L,,
+Muhammad Waseem,UAE,Batter,Overseas,Others,75 L,,
+JJ Smit,Namibia,All-rounder,Overseas,Others,75 L,,

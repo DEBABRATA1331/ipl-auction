@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { TEAMS, TEAM_IDS } from '../lib/constants';
-import { pickTeam, releaseTeam, setTeamOwner, kickMember, startRetention, startAuctionPhase } from '../lib/actions';
+import { pickTeam, releaseTeam, setTeamOwner, kickMember, startRetention, startInterestPhase, startAuctionPhase } from '../lib/actions';
 import { fmt } from '../lib/money';
-import { teamsOwnedBy } from '../lib/rules';
+import { teamsOwnedBy, effectiveTimerSeconds } from '../lib/rules';
 import { Btn, Panel, TeamLogo, run } from './ui';
 import RoomHeader from './RoomHeader';
 import AdminSettings from './AdminSettings';
@@ -14,11 +14,17 @@ export default function Lobby({ room, players, uid, isAdmin, code, onLeave }) {
   const claimed = TEAM_IDS.filter((t) => room.teams[t].owner);
   const s = room.settings;
 
-  const start = async () => {
+  const start = async (skipInterest = false) => {
     const unclaimed = 10 - claimed.length;
     if (unclaimed && !confirm(`${unclaimed} unclaimed franchise(s) will be left out. Tap a franchise as admin to play it yourself. Continue?`)) return;
     setBusy(true);
-    await run(() => (s.mode === 'mega' ? startRetention(code) : startAuctionPhase(code, players)));
+    await run(() => (
+      s.mode === 'mega'
+        ? startRetention(code)
+        : skipInterest
+          ? startAuctionPhase(code, players)
+          : startInterestPhase(code)
+    ));
     setBusy(false);
   };
 
@@ -65,7 +71,7 @@ export default function Lobby({ room, players, uid, isAdmin, code, onLeave }) {
             <Panel title="Auction settings">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                 <Info label="Purse" value={fmt(s.purse)} />
-                <Info label="Bid timer" value={`${s.timer}s`} />
+                <Info label="Bid timer" value={s.acceleratedMode ? '10s (Accelerated)' : `${effectiveTimerSeconds(s)}s`} />
                 <Info label="Mode" value={s.mode === 'mega' ? 'Mega + retentions' : 'Fresh auction'} />
                 <Info label="Players" value={`${s.playerCount} (${s.playerSource})`} />
               </div>
@@ -99,10 +105,15 @@ export default function Lobby({ room, players, uid, isAdmin, code, onLeave }) {
 
       {isAdmin && (
         <div className="fixed bottom-0 inset-x-0 p-3 bg-gradient-to-t from-ink via-ink/95 to-transparent">
-          <div className="max-w-6xl mx-auto">
-            <Btn className="w-full py-4 text-lg font-display uppercase tracking-widest" disabled={busy || !claimed.length || !s.playerCount} onClick={start}>
-              {s.mode === 'mega' ? 'Start retention phase →' : 'Start auction →'}
+          <div className="max-w-6xl mx-auto flex flex-wrap gap-2">
+            <Btn className="flex-1 py-4 text-lg font-display uppercase tracking-widest" disabled={busy || !claimed.length || !s.playerCount} onClick={() => start(false)}>
+              {s.mode === 'mega' ? 'Start retention phase →' : 'Open Interest Lists →'}
             </Btn>
+            {s.mode !== 'mega' && (
+              <Btn variant="ghost" className="py-4 text-xs sm:text-sm" disabled={busy || !claimed.length || !s.playerCount} onClick={() => start(true)}>
+                Skip Interest → Auction
+              </Btn>
+            )}
           </div>
         </div>
       )}
